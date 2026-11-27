@@ -1,9 +1,7 @@
 package server;
 
 import com.google.gson.Gson;
-import dataaccess.DataAccess;
-import dataaccess.DataAccessException;
-import dataaccess.MemoryDataAccess;
+import dataaccess.*;
 import service.UsernameTakenException;
 import io.javalin.*;
 import io.javalin.http.Context;
@@ -19,8 +17,20 @@ public class Server {
     private final GameService gameService;
     private final AdminService adminService;
 
+    private static DataAccess initDataAccess() {
+        try {
+            return new MySqlDataAccess();
+        } catch (DataAccessException e) {
+            return new MemoryDataAccess();
+        }
+    }
+
     public Server() {
-        DataAccess dataAccess = new MemoryDataAccess();
+        this(initDataAccess());
+    }
+
+    public Server(DataAccess dataAccess) {
+
         userService = new UserService(dataAccess);
         gameService = new GameService(dataAccess);
         adminService = new AdminService(dataAccess);
