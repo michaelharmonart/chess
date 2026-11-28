@@ -27,4 +27,8 @@ public class ChessClient {
         remote.logout(authData.authToken());
     }
 
+    public int createGame(String gameName) throws ResponseException {
+        return remote.createGame(gameName, authData.authToken());
+    }
+
 }

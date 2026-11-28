@@ -34,9 +34,17 @@ public class ServerFacade {
     }
 
     public void logout(String authToken) throws ResponseException {
-        var request = buildRequest("DELETE", "/session", null);
+        var request = buildAuthorizedRequest("DELETE", "/session", null, authToken);
         var response = sendRequest(request);
         var responseObject = handleResponse(response, null);
+    }
+
+    public int createGame(String gameName, String authToken) throws ResponseException {
+        var createGameRequest = new GameAPI.CreateGameRequest(gameName);
+        var request = buildAuthorizedRequest("POST", "/game", createGameRequest, authToken);
+        var response = sendRequest(request);
+        var responseObject = handleResponse(response, GameAPI.CreateGameResponse.class);
+        return responseObject.gameID();
     }
 
     private HttpRequest buildRequest(String method, String path, Object body) {
@@ -46,6 +54,17 @@ public class ServerFacade {
         if (body != null) {
             request.setHeader("Content-Type", "application/json");
         }
+        return request.build();
+    }
+
+    private HttpRequest buildAuthorizedRequest(String method, String path, Object body, String authToken) {
+        var request = HttpRequest.newBuilder()
+                .uri(URI.create(serverUrl + path))
+                .method(method, makeRequestBody(body));
+        if (body != null) {
+            request.setHeader("Content-Type", "application/json");
+        }
+        request.setHeader("authorization", authToken);
         return request.build();
     }
 

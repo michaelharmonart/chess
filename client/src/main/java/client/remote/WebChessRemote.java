@@ -15,8 +15,11 @@ public class WebChessRemote implements ChessRemote{
     public AuthData login(String username, String password) throws ResponseException {
         return serverFacade.login(username, password);
     }
-    public void logout(String authToken) throws ResponseException{
+    public void logout(String authToken) throws ResponseException {
         serverFacade.logout(authToken);
+    }
+    public int createGame(String gameName, String authToken) throws ResponseException {
+        return serverFacade.createGame(gameName, authToken);
     }
 
 }

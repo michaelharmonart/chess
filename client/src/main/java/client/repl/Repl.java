@@ -2,6 +2,7 @@ package client.repl;
 
 import chess.ChessGame;
 import client.chessclient.ChessClient;
+import exception.ResponseException;
 import ui.ConsoleView;
 
 import java.util.Arrays;
@@ -143,21 +144,23 @@ public class Repl {
                     - quit/exit""";
         }
 
-        private String logout() {
+        private String logout() throws ResponseException {
+            client.logout();
             commandManager = preLoginCommandManager;
             return "You've been logged out." + "\n" + preLoginCommandManager.help();
         }
 
-        private String create(String[] params) throws Exception {
+        private String create(String[] params) throws ResponseException {
+            var gameId = client.createGame(params[0]);
             return String.format("You created a game named %s.", params[0]);
         }
 
-        private String games(String[] params) throws Exception {
+        private String games(String[] params) throws ResponseException {
             return "Games: ";
         }
 
 
-        private String join(String[] params) throws Exception {
+        private String join(String[] params) throws ResponseException {
             ChessGame chessGame = new ChessGame();
             view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
             return null;
@@ -165,7 +168,7 @@ public class Repl {
 
         private String quit() {
             running = false;
-            return "";
+            return null;
         }
     }
 }
