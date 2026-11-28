@@ -2,6 +2,7 @@ package client;
 
 import chess.*;
 import client.chessclient.ChessClient;
+import client.remote.WebChessRemote;
 import client.repl.ConsoleView;
 import client.repl.Repl;
 
@@ -15,7 +16,8 @@ public class ClientMain {
         }
         try {
             var view = new ConsoleView(System.out);
-            var client = new ChessClient();
+            var remote = new WebChessRemote(serverUrl);
+            var client = new ChessClient(remote);
             new Repl(client, view).run(new Scanner(System.in));
 
         } catch (Throwable ex) {

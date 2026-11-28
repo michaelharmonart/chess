@@ -14,7 +14,10 @@ public class ConsoleView {
     }
     public void welcome() {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
-        print("♕ 240 Chess Client: " + piece);
+        print("""
+                ♕ Welcome to the worst chess TUI you've ever seen! ♕
+                """);
+        printPrompt("", "Type help to see a list of commands and their usage.");
     }
 
     public void success(String message) {
