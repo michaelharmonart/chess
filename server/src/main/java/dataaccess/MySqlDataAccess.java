@@ -57,7 +57,7 @@ public class MySqlDataAccess implements DataAccess{
 
     public AuthData getAuth(String authToken) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
-            var statement = "SELECT authToken, username, FROM auth WHERE authToken=?";
+            var statement = "SELECT authToken, username FROM auth WHERE authToken=?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 preparedStatement.setString(1, authToken);
                 try (var resultSet = preparedStatement.executeQuery()) {
@@ -170,6 +170,7 @@ public class MySqlDataAccess implements DataAccess{
             `id` int NOT NULL AUTO_INCREMENT,
             `whiteUsername` varchar(256) NOT NULL,
             `blackUsername` varchar(256) NOT NULL,
+            `gameName` varchar(256) NOT NULL,
             `game` text NOT NULL,
             PRIMARY KEY (`id`)
         )
