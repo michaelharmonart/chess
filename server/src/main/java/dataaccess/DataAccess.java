@@ -15,13 +15,11 @@ public interface DataAccess {
 
     void deleteAuth(String authToken) throws DataAccessException;
 
-    int generateGameID() throws DataAccessException;
-
-    void createGame(GameData game) throws DataAccessException;
+    GameData createGame(GameData game) throws DataAccessException;
 
     GameData getGame(int gameID) throws DataAccessException;
 
-    void updateGame(int gameID, GameData gameData) throws DataAccessException;
+    void updateGame(GameData gameData) throws DataAccessException;
 
     GameData[] listGames() throws DataAccessException;
 

@@ -121,7 +121,9 @@ public class Server {
     private void handleException(Exception e, Context context) {
         var serializer = new Gson();
         if (e instanceof BadRequestException) {
-            var body = serializer.toJson(Map.of("message", "Error: bad request"));
+            var body = serializer.toJson(
+                Map.of("message", String.format("Error: bad request (%s)", e.getMessage()))
+            );
             context.status(400);
             context.result(body);
             return;

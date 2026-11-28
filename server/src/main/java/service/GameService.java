@@ -55,9 +55,8 @@ public class GameService {
         if (authData == null) {
             throw new UnauthorizedException("Invalid authToken");
         }
-        var gameID = dataAccess.generateGameID();
-        dataAccess.createGame(new GameData(gameID, null, null, createGameRequest.gameName, new ChessGame()));
-        return new CreateGameResponse(gameID);
+        var game = dataAccess.createGame(new GameData(0, null, null, createGameRequest.gameName, new ChessGame()));
+        return new CreateGameResponse(game.gameID());
     }
 
     public record JoinGameRequest(String playerColor, int gameID) {
@@ -92,6 +91,6 @@ public class GameService {
             }
             default -> throw new BadRequestException("Invalid teamColor");
         }
-        dataAccess.updateGame(game.gameID(), newGameData);
+        dataAccess.updateGame(newGameData);
     }
 }

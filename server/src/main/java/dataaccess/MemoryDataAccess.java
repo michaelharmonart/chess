@@ -36,28 +36,27 @@ public class MemoryDataAccess implements DataAccess {
         authTokens.remove(authToken);
     }
 
-    public int generateGameID() {
+    private int generateGameID() {
         var generatedID = nextGameID;
         nextGameID += 1;
         return generatedID;
     }
 
-    public void createGame(GameData game) throws DataAccessException {
-        if (games.containsKey(game.gameID())) {
-            throw new DataAccessException("gameID already in use.");
-        }
+    public GameData createGame(GameData game) {
+        game = game.setId(generateGameID());
         games.put(game.gameID(), game);
+        return game;
     }
 
     public GameData getGame(int gameID) {
         return games.get(gameID);
     }
 
-    public void updateGame(int gameID, GameData gameData) throws DataAccessException {
-        if (!games.containsKey(gameID)) {
+    public void updateGame(GameData gameData) throws DataAccessException {
+        if (!games.containsKey(gameData.gameID())) {
             throw new DataAccessException("Invalid gameID");
         }
-        games.put(gameID, gameData);
+        games.put(gameData.gameID(), gameData);
     }
 
     public GameData[] listGames() {
