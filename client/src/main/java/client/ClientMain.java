@@ -1,10 +1,25 @@
 package client;
 
 import chess.*;
+import client.chessclient.ChessClient;
+import client.repl.ConsoleView;
+import client.repl.Repl;
+
+import java.util.Scanner;
 
 public class ClientMain {
     public static void main(String[] args) {
-        var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
-        System.out.println("♕ 240 Chess Client: " + piece);
+        String serverUrl = "http://localhost:8080";
+        if (args.length == 1) {
+            serverUrl = args[0];
+        }
+        try {
+            var view = new ConsoleView(System.out);
+            var client = new ChessClient();
+            new Repl(client, view).run(new Scanner(System.in));
+
+        } catch (Throwable ex) {
+            System.out.printf("Unable to start client: %s%n", ex.getMessage());
+        }
     }
 }
