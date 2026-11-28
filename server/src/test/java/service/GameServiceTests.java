@@ -8,6 +8,8 @@ import model.GameData;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import server.GameAPI;
+import server.UserAPI;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +32,7 @@ class GameServiceTests {
 
     @Test
     void listGames() throws DataAccessException, BadRequestException, UnauthorizedException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
         dataAccess.createGame(new GameData(1, null, null, "game", new ChessGame()));
         gameService.listGames(registerResponse.authToken());
@@ -51,84 +53,84 @@ class GameServiceTests {
 
     @Test
     void createGame() throws BadRequestException, DataAccessException, UnauthorizedException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         gameService.createGame(createGameRequest, registerResponse.authToken());
     }
 
     @Test
     void createGameBadRequest() {
-        var createGameRequest = new GameService.CreateGameRequest(null);
+        var createGameRequest = new GameAPI.CreateGameRequest(null);
         assertThrows(BadRequestException.class, () -> gameService.createGame(createGameRequest, null));
     }
 
     @Test
     void createGameUnauthorized() {
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         assertThrows(UnauthorizedException.class, () -> gameService.createGame(createGameRequest, "badAuth"));
     }
 
     @Test
     void joinGameWhite() throws BadRequestException, DataAccessException, UnauthorizedException,
             GameService.InvalidGameException, GameService.TeamTakenException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("WHITE", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("WHITE", createGameResponse.gameID());
         gameService.joinGame(joinGameRequest, registerResponse.authToken());
     }
 
     @Test
     void joinGameBlack() throws BadRequestException, DataAccessException, UnauthorizedException,
             GameService.InvalidGameException, GameService.TeamTakenException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("BLACK", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("BLACK", createGameResponse.gameID());
         gameService.joinGame(joinGameRequest, registerResponse.authToken());
     }
 
     @Test
     void joinGameBadRequest() throws BadRequestException, DataAccessException, UnauthorizedException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest(null, createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest(null, createGameResponse.gameID());
         assertThrows(BadRequestException.class, () -> gameService.joinGame(joinGameRequest, null));
     }
 
     @Test
     void joinGameUnauthorized() throws BadRequestException, DataAccessException, UnauthorizedException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("BLACK", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("BLACK", createGameResponse.gameID());
         assertThrows(UnauthorizedException.class, () -> gameService.joinGame(joinGameRequest, "badAuth"));
     }
 
     @Test
     void joinGameInvalidID() throws BadRequestException, DataAccessException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var joinGameRequest = new GameService.JoinGameRequest("WHITE", -9);
+        var joinGameRequest = new GameAPI.JoinGameRequest("WHITE", -9);
         assertThrows(GameService.InvalidGameException.class, () -> gameService.joinGame(joinGameRequest, registerResponse.authToken()));
     }
 
     @Test
     void joinGameBlackTaken() throws BadRequestException, DataAccessException, UnauthorizedException,
             GameService.InvalidGameException, GameService.TeamTakenException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var registerRequest2 = new UserService.RegisterRequest("username2", "password", "email");
+        var registerRequest2 = new UserAPI.RegisterRequest("username2", "password", "email");
         var registerResponse2 = userService.register(registerRequest2);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("BLACK", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("BLACK", createGameResponse.gameID());
         gameService.joinGame(joinGameRequest, registerResponse.authToken());
         assertThrows(GameService.TeamTakenException.class, () -> gameService.joinGame(joinGameRequest, registerResponse2.authToken()));
     }
@@ -136,24 +138,24 @@ class GameServiceTests {
     @Test
     void joinGameWhiteTaken() throws BadRequestException, DataAccessException, UnauthorizedException,
             GameService.InvalidGameException, GameService.TeamTakenException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var registerRequest2 = new UserService.RegisterRequest("username2", "password", "email");
+        var registerRequest2 = new UserAPI.RegisterRequest("username2", "password", "email");
         var registerResponse2 = userService.register(registerRequest2);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("WHITE", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("WHITE", createGameResponse.gameID());
         gameService.joinGame(joinGameRequest, registerResponse.authToken());
         assertThrows(GameService.TeamTakenException.class, () -> gameService.joinGame(joinGameRequest, registerResponse2.authToken()));
     }
 
     @Test
     void joinGameInvalidTeam() throws BadRequestException, DataAccessException, UnauthorizedException {
-        var registerRequest = new UserService.RegisterRequest("username", "password", "email");
+        var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        var createGameRequest = new GameService.CreateGameRequest("game");
+        var createGameRequest = new GameAPI.CreateGameRequest("game");
         var createGameResponse = gameService.createGame(createGameRequest, registerResponse.authToken());
-        var joinGameRequest = new GameService.JoinGameRequest("invalidTeam", createGameResponse.gameID());
+        var joinGameRequest = new GameAPI.JoinGameRequest("invalidTeam", createGameResponse.gameID());
         assertThrows(BadRequestException.class, () -> gameService.joinGame(joinGameRequest, registerResponse.authToken()));
     }
 

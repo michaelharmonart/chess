@@ -4,6 +4,7 @@ import chess.ChessGame;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.GameData;
+import server.GameAPI;
 
 
 public class GameService {
@@ -25,10 +26,8 @@ public class GameService {
         }
     }
 
-    public record ListGamesResponse(GameData[] games) {
-    }
 
-    public ListGamesResponse listGames(String authToken) throws BadRequestException, DataAccessException,
+    public GameAPI.ListGamesResponse listGames(String authToken) throws BadRequestException, DataAccessException,
             UnauthorizedException {
         if (authToken == null) {
             throw new BadRequestException("All fields must be non null");
@@ -37,46 +36,40 @@ public class GameService {
         if (authData == null) {
             throw new UnauthorizedException("Invalid authToken");
         }
-        return new ListGamesResponse(dataAccess.listGames());
+        return new GameAPI.ListGamesResponse(dataAccess.listGames());
     }
 
-    public record CreateGameRequest(String gameName) {
-    }
 
-    public record CreateGameResponse(int gameID) {
-    }
 
-    public CreateGameResponse createGame(CreateGameRequest createGameRequest, String authToken) throws
+    public GameAPI.CreateGameResponse createGame(GameAPI.CreateGameRequest createGameRequest, String authToken) throws
             BadRequestException, DataAccessException, UnauthorizedException {
-        if (createGameRequest.gameName == null | authToken == null) {
+        if (createGameRequest.gameName() == null | authToken == null) {
             throw new BadRequestException("All fields must be non null");
         }
         var authData = dataAccess.getAuth(authToken);
         if (authData == null) {
             throw new UnauthorizedException("Invalid authToken");
         }
-        var game = dataAccess.createGame(new GameData(0, null, null, createGameRequest.gameName, new ChessGame()));
-        return new CreateGameResponse(game.gameID());
+        var game = dataAccess.createGame(new GameData(0, null, null, createGameRequest.gameName(), new ChessGame()));
+        return new GameAPI.CreateGameResponse(game.gameID());
     }
 
-    public record JoinGameRequest(String playerColor, int gameID) {
-    }
 
-    public void joinGame(JoinGameRequest joinGameRequest, String authToken) throws BadRequestException,
+    public void joinGame(GameAPI.JoinGameRequest joinGameRequest, String authToken) throws BadRequestException,
             DataAccessException, UnauthorizedException, InvalidGameException, TeamTakenException {
-        if (joinGameRequest.playerColor == null | authToken == null) {
+        if (joinGameRequest.playerColor() == null | authToken == null) {
             throw new BadRequestException("All fields must be non null");
         }
         var authData = dataAccess.getAuth(authToken);
         if (authData == null) {
             throw new UnauthorizedException("Invalid authToken");
         }
-        var game = dataAccess.getGame(joinGameRequest.gameID);
+        var game = dataAccess.getGame(joinGameRequest.gameID());
         if (game == null) {
             throw new InvalidGameException("Invalid gameID");
         }
         GameData newGameData;
-        switch (joinGameRequest.playerColor) {
+        switch (joinGameRequest.playerColor()) {
             case "WHITE" -> {
                 if (game.whiteUsername() != null) {
                     throw new TeamTakenException("Team already taken");

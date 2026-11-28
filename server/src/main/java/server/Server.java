@@ -62,7 +62,7 @@ public class Server {
 
     private void handleRegister(Context context) throws DataAccessException, BadRequestException {
         var serializer = new Gson();
-        var registerRequest = serializer.fromJson(context.body(), UserService.RegisterRequest.class);
+        var registerRequest = serializer.fromJson(context.body(), UserAPI.RegisterRequest.class);
         try {
             var registerResponse = userService.register(registerRequest);
             context.result(serializer.toJson(registerResponse));
@@ -75,7 +75,7 @@ public class Server {
 
     private void handleLogin(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
         var serializer = new Gson();
-        var loginRequest = serializer.fromJson(context.body(), UserService.LoginRequest.class);
+        var loginRequest = serializer.fromJson(context.body(), UserAPI.LoginRequest.class);
         var loginResponse = userService.login(loginRequest);
         context.result(serializer.toJson(loginResponse));
     }
@@ -96,7 +96,7 @@ public class Server {
     private void handleCreateGame(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
         var authToken = context.header("authorization");
         var serializer = new Gson();
-        var createGameRequest = serializer.fromJson(context.body(), GameService.CreateGameRequest.class);
+        var createGameRequest = serializer.fromJson(context.body(), GameAPI.CreateGameRequest.class);
         var createGameResponse = gameService.createGame(createGameRequest, authToken);
         context.result(serializer.toJson(createGameResponse));
     }
@@ -104,7 +104,7 @@ public class Server {
     private void handleJoinGame(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
         var authToken = context.header("authorization");
         var serializer = new Gson();
-        var joinGameRequest = serializer.fromJson(context.body(), GameService.JoinGameRequest.class);
+        var joinGameRequest = serializer.fromJson(context.body(), GameAPI.JoinGameRequest.class);
         try {
             gameService.joinGame(joinGameRequest, authToken);
         } catch (GameService.InvalidGameException e) {
