@@ -22,13 +22,13 @@ public class MySqlDataAccess implements DataAccess{
     private final String[] tableNames = {"user", "auth", "game"};
 
     public void createUser(UserData user) throws DataAccessException {
-        var statement = "INSERT INTO user (username, password, email) VALUES (?, ?, ?)";
-        executeUpdate(statement, user.username(), user.password(), user.email());
+        var statement = "INSERT INTO user (username, passwordHash, email) VALUES (?, ?, ?)";
+        executeUpdate(statement, user.username(), user.passwordHash(), user.email());
     };
 
     public UserData getUser(String username) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
-            var statement = "SELECT username, password, email FROM user WHERE username=?";
+            var statement = "SELECT username, passwordHash, email FROM user WHERE username=?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 preparedStatement.setString(1, username);
                 try (var resultSet = preparedStatement.executeQuery()) {
@@ -45,9 +45,9 @@ public class MySqlDataAccess implements DataAccess{
 
     private UserData readUser(ResultSet resultSet) throws SQLException {
         var username = resultSet.getString("username");
-        var password = resultSet.getString("password");
+        var passwordHash = resultSet.getString("passwordHash");
         var email = resultSet.getString("email");
-        return new UserData(username, password, email);
+        return new UserData(username, passwordHash, email);
     }
 
     public void createAuth(AuthData authData) throws DataAccessException {
@@ -153,7 +153,7 @@ public class MySqlDataAccess implements DataAccess{
         """
         CREATE TABLE IF NOT EXISTS user (
             `username` varchar(256) NOT NULL,
-            `password` varchar(256) NOT NULL,
+            `passwordHash` varchar(256) NOT NULL,
             `email` varchar(256) NOT NULL,
             PRIMARY KEY (`username`)
         )

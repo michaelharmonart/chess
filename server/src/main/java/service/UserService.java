@@ -4,6 +4,7 @@ import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.AuthData;
 import model.UserData;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -39,7 +40,8 @@ public class UserService {
         if (dataAccess.getUser(registerRequest.username()) != null) {
             throw new UsernameTakenException("Username already taken.");
         }
-        dataAccess.createUser(new UserData(registerRequest.username, registerRequest.password, registerRequest.email));
+        String hashedPassword = BCrypt.hashpw(registerRequest.password(), BCrypt.gensalt());
+        dataAccess.createUser(new UserData(registerRequest.username, hashedPassword, registerRequest.email));
         var authToken = generateAuthToken();
         dataAccess.createAuth(new AuthData(authToken, registerRequest.username));
         return new RegisterResponse(registerRequest.username, authToken);
@@ -59,7 +61,7 @@ public class UserService {
         if (user == null) {
             throw new InvalidLoginException("No user with that username");
         }
-        if (!Objects.equals(user.password(), loginRequest.password())) {
+        if (!BCrypt.checkpw(loginRequest.password(), user.passwordHash()))  {
             throw new InvalidLoginException("Incorrect password");
         }
         var authToken = generateAuthToken();

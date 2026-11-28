@@ -7,6 +7,7 @@ import model.UserData;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mindrot.jbcrypt.BCrypt;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +31,10 @@ class UserServiceTests {
     void register() throws BadRequestException, DataAccessException {
         var registerRequest = new UserService.RegisterRequest("username", "password", "email");
         userService.register(registerRequest);
-        assertEquals(new UserData("username", "password", "email"), dataAccess.getUser("username"));
+        var createdUser = dataAccess.getUser("username");
+        assertEquals(createdUser.username(), "username");
+        assertEquals(createdUser.email(),"email");
+        assertTrue(BCrypt.checkpw(registerRequest.password(), createdUser.passwordHash()));
     }
 
     @Test
