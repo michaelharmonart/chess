@@ -168,8 +168,8 @@ public class MySqlDataAccess implements DataAccess{
         """
         CREATE TABLE IF NOT EXISTS game (
             `id` int NOT NULL AUTO_INCREMENT,
-            `whiteUsername` varchar(256) NOT NULL,
-            `blackUsername` varchar(256) NOT NULL,
+            `whiteUsername` varchar(256),
+            `blackUsername` varchar(256),
             `gameName` varchar(256) NOT NULL,
             `game` text NOT NULL,
             PRIMARY KEY (`id`)
