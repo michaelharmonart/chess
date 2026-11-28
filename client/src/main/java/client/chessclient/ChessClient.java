@@ -17,4 +17,14 @@ public class ChessClient {
         return returnedAuthData;
     }
 
+    public AuthData login(String username, String password) throws ResponseException {
+        var returnedAuthData = remote.login(username, password);
+        this.authData =  returnedAuthData;
+        return returnedAuthData;
+    }
+
+    public void logout() throws ResponseException {
+        remote.logout(authData.authToken());
+    }
+
 }

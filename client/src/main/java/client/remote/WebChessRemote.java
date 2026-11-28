@@ -12,4 +12,11 @@ public class WebChessRemote implements ChessRemote{
     public AuthData register(String username, String password, String email) throws ResponseException {
         return serverFacade.register(username, password, email);
     }
+    public AuthData login(String username, String password) throws ResponseException {
+        return serverFacade.login(username, password);
+    }
+    public void logout(String authToken) throws ResponseException{
+        serverFacade.logout(authToken);
+    }
+
 }

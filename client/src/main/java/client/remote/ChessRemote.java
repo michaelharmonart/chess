@@ -5,4 +5,6 @@ import model.AuthData;
 
 public interface ChessRemote  {
     public AuthData register(String username, String password, String email) throws ResponseException;
+    public AuthData login(String username, String password) throws ResponseException;
+    public void logout(String authToken) throws ResponseException;
 }

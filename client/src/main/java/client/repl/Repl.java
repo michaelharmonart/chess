@@ -95,20 +95,24 @@ public class Repl {
             return """
                     Available Commands:
                     - help
-                    - login <username> <password>
                     - register <username> <password> <email>
+                    - login <username> <password>
                     - quit/exit""";
-        }
-
-        private String login(String[] params) throws Exception {
-            commandManager = postLoginCommandManager;
-            return String.format("You signed in as %s.", "testing") + "\n" + postLoginCommandManager.help();
         }
 
         private String register(String[] params) throws Exception {
             var authData = client.register(params[0], params[1], params[1]);
+            commandManager = postLoginCommandManager;
             return String.format("You registered as %s.", authData.username());
         }
+
+        private String login(String[] params) throws Exception {
+            var authData = client.login(params[0], params[1]);
+            commandManager = postLoginCommandManager;
+            return String.format("You signed in as %s.", authData.username()) + "\n" + postLoginCommandManager.help();
+        }
+
+
 
         private String quit() {
             running = false;
@@ -141,7 +145,7 @@ public class Repl {
 
         private String logout() {
             commandManager = preLoginCommandManager;
-            return "You've been logged out." + "\n" + postLoginCommandManager.help();
+            return "You've been logged out." + "\n" + preLoginCommandManager.help();
         }
 
         private String create(String[] params) throws Exception {

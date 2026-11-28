@@ -25,6 +25,20 @@ public class ServerFacade {
         return new AuthData(responseObject.authToken(), responseObject.username());
     }
 
+    public AuthData login(String username, String password) throws ResponseException {
+        var loginRequest = new UserAPI.LoginRequest(username, password);
+        var request = buildRequest("POST", "/session", loginRequest);
+        var response = sendRequest(request);
+        var responseObject = handleResponse(response, UserAPI.RegisterResponse.class);
+        return new AuthData(responseObject.authToken(), responseObject.username());
+    }
+
+    public void logout(String authToken) throws ResponseException {
+        var request = buildRequest("DELETE", "/session", null);
+        var response = sendRequest(request);
+        var responseObject = handleResponse(response, null);
+    }
+
     private HttpRequest buildRequest(String method, String path, Object body) {
         var request = HttpRequest.newBuilder()
                 .uri(URI.create(serverUrl + path))
