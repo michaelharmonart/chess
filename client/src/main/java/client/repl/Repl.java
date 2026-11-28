@@ -1,6 +1,9 @@
 package client.repl;
 
+import chess.ChessBoard;
+import chess.ChessGame;
 import client.chessclient.ChessClient;
+import ui.ConsoleView;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -14,14 +17,12 @@ public class Repl {
     private CommandManager commandManager;
     private final PreLoginCommandManager preLoginCommandManager;
     private final PostLoginCommandManager postLoginCommandManager;
-    private final GameplayCommandManager gameplayCommandManager;
 
     public Repl(ChessClient client, ConsoleView view) {
         this.client = client;
         this.view = view;
         this.preLoginCommandManager = new PreLoginCommandManager();
         this.postLoginCommandManager = new PostLoginCommandManager();
-        this.gameplayCommandManager = new GameplayCommandManager();
 
         this.commandManager = preLoginCommandManager;
 
@@ -49,7 +50,10 @@ public class Repl {
             if (params.length < command.requiredParams()) {
                 view.usage(command.usage());
             } else {
-                view.success(command.handler().run(params));
+                String result = command.handler().run(params);
+                if (result != null) {
+                    view.success(result);
+                }
             }
         } catch (Exception ex) {
             view.error(ex.getMessage());
@@ -117,6 +121,7 @@ public class Repl {
             commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
             commands.put("create", new Command(1, "Expected 1 argument: <gameName>", this::create));
+            commands.put("games", new Command(0, "games doesn't take any arguments", this::games));
             commands.put("join", new Command(1, "Expected 1 argument: <gameName>", this::join));
             commands.put("quit", new Command(0, "quit doesn't take any arguments", params -> quit()));
             commands.put("exit", new Command(0, "quit doesn't take any arguments", params -> quit()));
@@ -128,7 +133,9 @@ public class Repl {
                     - help
                     - logout
                     - create <gameName>
+                    - games
                     - join <gameID> <team>
+                    - watch <gameID>
                     - quit/exit""";
         }
 
@@ -141,10 +148,16 @@ public class Repl {
             return String.format("You created a game named %s.", params[0]);
         }
 
+        private String games(String[] params) throws Exception {
+            return "Games: ";
+        }
+
 
         private String join(String[] params) throws Exception {
-            commandManager = gameplayCommandManager;
-            return String.format("You've joined game %s.", params[0]) + "\n" + gameplayCommandManager.help();
+            ChessGame chessGame = new ChessGame();
+            chessGame.setTeamTurn(ChessGame.TeamColor.BLACK);
+            view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
+            return null;
         }
 
         private String quit() {
@@ -152,27 +165,4 @@ public class Repl {
             return "";
         }
     }
-
-    public class GameplayCommandManager extends CommandManager{
-        public GameplayCommandManager() {
-            commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
-            commands.put("quit", new Command(0, "quit doesn't take any arguments", params -> quit()));
-            commands.put("exit", new Command(0, "quit doesn't take any arguments", params -> quit()));
-        }
-
-        public String help() {
-            return """
-                    Available Commands:
-                    - help
-                    - quit/exit""";
-        }
-
-
-        private String quit() {
-            running = false;
-            return "";
-        }
-    }
-
-
 }

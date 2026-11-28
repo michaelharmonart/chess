@@ -1,9 +1,8 @@
 package client;
 
-import chess.*;
 import client.chessclient.ChessClient;
 import client.remote.WebChessRemote;
-import client.repl.ConsoleView;
+import ui.ConsoleView;
 import client.repl.Repl;
 
 import java.util.Scanner;

@@ -36,11 +36,11 @@ public class ChessBoard implements Iterable<ChessPosition> {
 
             @Override
             public boolean hasNext() {
-                while (row < squares.length && col >= squares[row].length) {
+                while (row < numRows() && col >= numColumns()) {
                     row++;
                     col = 0;
                 }
-                return row < squares.length;
+                return row < numRows();
             }
 
             @Override
@@ -112,8 +112,8 @@ public class ChessBoard implements Iterable<ChessPosition> {
      * (How the game of chess normally starts)
      */
     public void resetBoard() {
-        for (int row = 0; row < squares.length; row++) {
-            for (int col = 0; col < squares[0].length; col++) {
+        for (int row = 0; row < numRows(); row++) {
+            for (int col = 0; col < numColumns(); col++) {
                 squares[row][col] = null;
             }
         }
@@ -142,13 +142,18 @@ public class ChessBoard implements Iterable<ChessPosition> {
         }
     }
 
-    /**
-     * Returns if the given ChessPosition is on the board.
-     */
     public boolean isValidSquare(ChessPosition position) {
         int row = position.getRow();
         int col = position.getColumn();
-        return row >= 1 && row <= 8 && col >= 1 && col <= 8;
+        return row >= 1 && row <= numRows() && col >= 1 && col <= numColumns();
+    }
+
+    public int numRows() {
+        return squares.length;
+    }
+
+    public int numColumns() {
+        return squares[0].length;
     }
 
     @Override
