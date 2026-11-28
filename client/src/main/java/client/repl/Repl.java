@@ -155,7 +155,6 @@ public class Repl {
 
         private String join(String[] params) throws Exception {
             ChessGame chessGame = new ChessGame();
-            chessGame.setTeamTurn(ChessGame.TeamColor.BLACK);
             view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
             return null;
         }

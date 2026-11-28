@@ -16,6 +16,11 @@ public class ConsoleView {
     public ConsoleView(PrintStream out) {
         this.out = out;
     }
+
+    private String getPrompt() {
+        return "\n" + RESET_TEXT_COLOR + "> ";
+    }
+
     public void welcome() {
         var piece = new ChessPiece(ChessGame.TeamColor.WHITE, ChessPiece.PieceType.PAWN);
         print("""
@@ -65,7 +70,9 @@ public class ConsoleView {
             StringBuilder rowString = new StringBuilder();
             rowString.append(rowNumString);
             for (int col = colStart; col >= 0 && col < board.numColumns(); col += colStep) {
-                rowString.append(chessPieceString(board.getPiece(new ChessPosition(row + 1, col + 1))));
+                ChessPosition position = new ChessPosition(row + 1, col + 1);
+                rowString.append(chessPositionEscapeString(position));
+                rowString.append(chessPieceString(board.getPiece(position)));
             }
             rowString.append(rowNumString);
             pieceRowStrings.add(rowString.toString());
@@ -74,40 +81,35 @@ public class ConsoleView {
         for (String rowString : pieceRowStrings) {
             print("\n" + rowString);
         }
+        print("\n");
+        print(getPrompt());
     }
 
     private void printPrompt(String escapeSequence, String message) {
         print(escapeSequence + message);
-        print("\n" + RESET_TEXT_COLOR + "> ");
+        print(getPrompt());
     }
 
-
+    private String chessPositionEscapeString(ChessPosition position) {
+        boolean color = ((position.getRow() % 2) != 0) ^ ((position.getColumn() % 2) != 0);
+        return color ? SET_BG_COLOR_LIGHT_GREY: SET_BG_COLOR_DARK_GREY;
+    }
 
     private String chessPieceString(ChessPiece piece) {
         String pieceString;
         if (piece == null) {
-            return EMPTY;
+            return EMPTY + RESET_BG_COLOR;
         }
-        if (piece.getTeamColor() == ChessGame.TeamColor.WHITE) {
-            return switch (piece.getPieceType()) {
-                case KING -> WHITE_KING;
-                case QUEEN -> WHITE_QUEEN;
-                case BISHOP -> WHITE_BISHOP;
-                case KNIGHT -> WHITE_KNIGHT;
-                case ROOK -> WHITE_ROOK;
-                case PAWN -> WHITE_PAWN;
-            };
-        } else {
-            return switch (piece.getPieceType()) {
-                case KING -> BLACK_KING;
-                case QUEEN -> BLACK_QUEEN;
-                case BISHOP -> BLACK_BISHOP;
-                case KNIGHT -> BLACK_KNIGHT;
-                case ROOK -> BLACK_ROOK;
-                case PAWN -> BLACK_PAWN;
-            };
-        }
-
+        String pieceColorEscapeString = (piece.getTeamColor() == ChessGame.TeamColor.WHITE) ? SET_TEXT_COLOR_WHITE : SET_TEXT_COLOR_BLACK;
+        pieceString = switch (piece.getPieceType()) {
+            case KING -> BLACK_KING;
+            case QUEEN -> BLACK_QUEEN;
+            case BISHOP -> BLACK_BISHOP;
+            case KNIGHT -> BLACK_KNIGHT;
+            case ROOK -> BLACK_ROOK;
+            case PAWN -> BLACK_PAWN;
+        };
+        return pieceColorEscapeString + pieceString +  RESET_TEXT_COLOR + RESET_BG_COLOR;
     }
 
     private synchronized void print(String msg) {
