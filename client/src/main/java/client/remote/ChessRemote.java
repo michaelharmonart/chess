@@ -1,5 +1,8 @@
 package client.remote;
 
-public interface ChessRemote {
+import exception.ResponseException;
+import model.AuthData;
 
+public interface ChessRemote  {
+    public AuthData register(String username, String password, String email) throws ResponseException;
 }

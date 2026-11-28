@@ -1,6 +1,5 @@
 package client.repl;
 
-import chess.ChessBoard;
 import chess.ChessGame;
 import client.chessclient.ChessClient;
 import ui.ConsoleView;
@@ -107,7 +106,8 @@ public class Repl {
         }
 
         private String register(String[] params) throws Exception {
-            return String.format("You registered as %s.", "testing");
+            var authData = client.register(params[0], params[1], params[1]);
+            return String.format("You registered as %s.", authData.username());
         }
 
         private String quit() {
