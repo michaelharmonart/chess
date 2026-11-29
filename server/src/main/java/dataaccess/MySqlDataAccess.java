@@ -4,6 +4,7 @@ import chess.ChessGame;
 import com.google.gson.Gson;
 import model.AuthData;
 import model.GameData;
+import model.GameMetadata;
 import model.UserData;
 
 import java.sql.ResultSet;
@@ -127,21 +128,21 @@ public class MySqlDataAccess implements DataAccess{
         executeUpdate(statement, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), gameString, gameData.gameID());
     };
 
-    public GameData[] listGames() throws DataAccessException {
-        var result = new ArrayList<GameData>();
+    public GameMetadata[] listGames() throws DataAccessException {
+        var result = new ArrayList<GameMetadata>();
         try (var conn = DatabaseManager.getConnection()) {
             var statement = "SELECT id, whiteUsername, blackUsername, gameName, game FROM game";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 try (var resultSet = preparedStatement.executeQuery()) {
                     while (resultSet.next()) {
-                        result.add(readGame(resultSet));
+                        result.add(readGame(resultSet).metadata());
                     }
                 }
             }
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
-        return result.toArray(new GameData[0]);
+        return result.toArray(new GameMetadata[0]);
     };
 
     public void clear() throws DataAccessException {

@@ -3,10 +3,13 @@ package client.chessclient;
 import client.remote.ChessRemote;
 import exception.ResponseException;
 import model.AuthData;
+import model.GameData;
+import model.GameMetadata;
 
 public class ChessClient {
     private final ChessRemote remote;
-    private AuthData authData;
+    private AuthData authData = null;
+    private GameMetadata currentGame = null;
     public ChessClient(ChessRemote remote) {
         this.remote = remote;
     }
@@ -29,6 +32,14 @@ public class ChessClient {
 
     public int createGame(String gameName) throws ResponseException {
         return remote.createGame(gameName, authData.authToken());
+    }
+
+    public GameMetadata[] listGames() throws ResponseException {
+        return remote.listGames(authData.authToken());
+    }
+
+    public GameData joinGame(int gameId) {
+        return null;
     }
 
 }

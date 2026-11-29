@@ -3,6 +3,7 @@ package client.repl;
 import chess.ChessGame;
 import client.chessclient.ChessClient;
 import exception.ResponseException;
+import model.GameMetadata;
 import ui.ConsoleView;
 
 import java.util.Arrays;
@@ -122,6 +123,7 @@ public class Repl {
     }
 
     public class PostLoginCommandManager extends CommandManager{
+        private Map<Integer, GameMetadata> indexGameMap = new HashMap<>();
         public PostLoginCommandManager() {
             commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
@@ -156,9 +158,17 @@ public class Repl {
         }
 
         private String games(String[] params) throws ResponseException {
-            return "Games: ";
+            var games = client.listGames();
+            var stringBuilder = new StringBuilder();
+            indexGameMap.clear();
+            stringBuilder.append("Games: ");
+            for (int i = 0; i < games.length; i++) {
+                var game = games[i];
+                indexGameMap.put(i + 1, game);
+                stringBuilder.append(String.format("\n%s. %s", i + 1, game.gameName()));
+            }
+            return stringBuilder.toString();
         }
-
 
         private String join(String[] params) throws ResponseException {
             ChessGame chessGame = new ChessGame();

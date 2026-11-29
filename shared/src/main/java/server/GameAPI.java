@@ -1,6 +1,6 @@
 package server;
 
-import model.GameData;
+import model.GameMetadata;
 
 public class GameAPI {
     public record CreateGameRequest(String gameName) {
@@ -9,7 +9,7 @@ public class GameAPI {
     public record CreateGameResponse(int gameID) {
     }
 
-    public record ListGamesResponse(GameData[] games) {
+    public record ListGamesResponse(GameMetadata[] games) {
     }
 
     public record JoinGameRequest(String playerColor, int gameID) {

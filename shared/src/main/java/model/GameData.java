@@ -9,4 +9,7 @@ public record GameData(int gameID, String whiteUsername, String blackUsername, S
     public GameData updateGame(ChessGame game) {
         return new GameData(this.gameID, this.whiteUsername, this.blackUsername, this.gameName, game);
     }
+    public GameMetadata metadata() {
+        return new GameMetadata(this.gameID, this.whiteUsername, this.blackUsername, this.gameName);
+    }
 }

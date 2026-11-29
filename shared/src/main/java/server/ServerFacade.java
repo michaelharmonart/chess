@@ -3,6 +3,7 @@ package server;
 import com.google.gson.Gson;
 import exception.ResponseException;
 import model.AuthData;
+import model.GameMetadata;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -45,6 +46,13 @@ public class ServerFacade {
         var response = sendRequest(request);
         var responseObject = handleResponse(response, GameAPI.CreateGameResponse.class);
         return responseObject.gameID();
+    }
+
+    public GameMetadata[] listGames(String authToken) throws ResponseException {
+        var request = buildAuthorizedRequest("GET", "/game", null, authToken);
+        var response = sendRequest(request);
+        var responseObject = handleResponse(response, GameAPI.ListGamesResponse.class);
+        return responseObject.games();
     }
 
     private HttpRequest buildRequest(String method, String path, Object body) {

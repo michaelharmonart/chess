@@ -2,6 +2,7 @@ package dataaccess;
 
 import model.AuthData;
 import model.GameData;
+import model.GameMetadata;
 import model.UserData;
 
 public interface DataAccess {
@@ -21,7 +22,7 @@ public interface DataAccess {
 
     void updateGame(GameData gameData) throws DataAccessException;
 
-    GameData[] listGames() throws DataAccessException;
+    GameMetadata[] listGames() throws DataAccessException;
 
     void clear() throws DataAccessException;
 }

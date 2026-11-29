@@ -2,6 +2,7 @@ package dataaccess;
 
 import model.AuthData;
 import model.GameData;
+import model.GameMetadata;
 import model.UserData;
 
 import java.util.HashMap;
@@ -59,8 +60,8 @@ public class MemoryDataAccess implements DataAccess {
         games.put(gameData.gameID(), gameData);
     }
 
-    public GameData[] listGames() {
-        return games.values().toArray(new GameData[0]);
+    public GameMetadata[] listGames() {
+        return games.values().toArray(new GameMetadata[0]);
     }
 
     public void clear() {

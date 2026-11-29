@@ -2,6 +2,7 @@ package client.remote;
 
 import exception.ResponseException;
 import model.AuthData;
+import model.GameMetadata;
 import server.ServerFacade;
 
 public class WebChessRemote implements ChessRemote{
@@ -21,5 +22,7 @@ public class WebChessRemote implements ChessRemote{
     public int createGame(String gameName, String authToken) throws ResponseException {
         return serverFacade.createGame(gameName, authToken);
     }
-
+    public GameMetadata[] listGames(String authToken) throws ResponseException {
+        return serverFacade.listGames(authToken);
+    }
 }
