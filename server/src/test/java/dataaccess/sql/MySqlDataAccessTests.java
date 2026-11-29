@@ -32,7 +32,7 @@ public class MySqlDataAccessTests {
 
     @Test
     void getGame() throws DataAccessException {
-        var originalGame = new GameMetadata(1, "test", "name", "game", new ChessGame());
+        var originalGame = new GameData(1, "test", "name", "game", new ChessGame());
         var modifiedGame = dataAccess.createGame(originalGame);
         var game = dataAccess.getGame(modifiedGame.gameID());
         assertEquals(originalGame.whiteUsername(), game.whiteUsername());
@@ -43,7 +43,7 @@ public class MySqlDataAccessTests {
 
     @Test
     void getGameBadID() throws DataAccessException {
-        var originalGame = new GameMetadata(1, "test", "name", "game", new ChessGame());
+        var originalGame = new GameData(1, "test", "name", "game", new ChessGame());
         var modifiedGame = dataAccess.createGame(originalGame);
         var game = dataAccess.getGame(-2);
         assertNull(game);
@@ -108,7 +108,7 @@ public class MySqlDataAccessTests {
 
     @Test
     void updateGameNull() throws DataAccessException {
-        var originalGame = new GameMetadata(0, null, null, "game", new ChessGame());
+        var originalGame = new GameData(0, null, null, "game", new ChessGame());
         var modifiedGame = dataAccess.createGame(originalGame);
         dataAccess.updateGame(modifiedGame.updateGame(null));
         var game = dataAccess.getGame(modifiedGame.gameID());
@@ -117,7 +117,7 @@ public class MySqlDataAccessTests {
 
     @Test
     void listGames() throws DataAccessException {
-        var originalGames = new GameMetadata[] {new GameMetadata(0, null, null, "game", new ChessGame())};
+        var originalGames = new GameData[] {new GameData(0, null, null, "game", new ChessGame())};
         for (var game: originalGames) {
             dataAccess.createGame(game);
 
@@ -129,7 +129,6 @@ public class MySqlDataAccessTests {
             assertEquals(originalGame.whiteUsername(), game.whiteUsername());
             assertEquals(originalGame.blackUsername(), game.blackUsername());
             assertEquals(originalGame.gameName(), game.gameName());
-            assertEquals(originalGame.game(), game.game());
         }
     }
 }

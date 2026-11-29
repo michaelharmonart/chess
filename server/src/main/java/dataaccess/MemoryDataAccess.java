@@ -61,7 +61,7 @@ public class MemoryDataAccess implements DataAccess {
     }
 
     public GameMetadata[] listGames() {
-        return games.values().toArray(new GameMetadata[0]);
+        return games.values().stream().map(GameData::metadata).toArray(GameMetadata[]::new);
     }
 
     public void clear() {

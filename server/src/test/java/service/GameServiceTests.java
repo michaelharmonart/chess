@@ -4,6 +4,7 @@ import chess.ChessGame;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.MemoryDataAccess;
+import model.GameData;
 import model.GameMetadata;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,19 +35,20 @@ class GameServiceTests {
     void listGames() throws DataAccessException, BadRequestException, UnauthorizedException {
         var registerRequest = new UserAPI.RegisterRequest("username", "password", "email");
         var registerResponse = userService.register(registerRequest);
-        dataAccess.createGame(new GameMetadata(1, null, null, "game", new ChessGame()));
+        dataAccess.createGame(new GameData(1, null, null, "game", new ChessGame()));
         gameService.listGames(registerResponse.authToken());
+
     }
 
     @Test
     void listGamesBadRequest() throws DataAccessException {
-        dataAccess.createGame(new GameMetadata(1, null, null, "game", new ChessGame()));
+        dataAccess.createGame(new GameData(1, null, null, "game", new ChessGame()));
         assertThrows(BadRequestException.class, () -> gameService.listGames(null));
     }
 
     @Test
     void listGamesUnauthorized() throws DataAccessException {
-        dataAccess.createGame(new GameMetadata(1, null, null, "game", new ChessGame()));
+        dataAccess.createGame(new GameData(1, null, null, "game", new ChessGame()));
         assertThrows(UnauthorizedException.class, () -> gameService.listGames("badAuth"));
     }
 
