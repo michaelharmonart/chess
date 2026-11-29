@@ -157,7 +157,7 @@ public class Repl {
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
             commands.put("create", new Command(1, "Expected 1 argument: <gameName>", this::create));
             commands.put("games", new Command(0, "games doesn't take any arguments", this::games));
-            commands.put("join", new Command(1, "Expected 1 argument: <gameID>", this::join));
+            commands.put("join", new Command(2, "Expected 2 argument: <gameID> <WHITE/BLACK>", this::join));
             commands.put("watch", new Command(1, "Expected 1 argument: <gameID>", this::watch));
             commands.put("quit", new Command(0, "quit doesn't take any arguments", params -> quit()));
             commands.put("exit", new Command(0, "quit doesn't take any arguments", params -> quit()));
@@ -201,8 +201,28 @@ public class Repl {
 
         private String join(String[] params) throws ResponseException {
             var pickedIndex = Integer.parseInt(params[0]);
-            var gameId = indexGameMap.get(pickedIndex).gameID();
-            client.joinGame(gameId, ChessGame.TeamColor.valueOf(params[1]));
+            var game = indexGameMap.get(pickedIndex);
+            if (game == null) {
+                view.error("Invalid game number. Run `games` and then join using a game number from it.");
+                return null;
+            }
+            var gameId = game.gameID();
+            ChessGame.TeamColor teamColor;
+            try {
+                teamColor = ChessGame.TeamColor.valueOf(params[1].toUpperCase());
+            } catch (IllegalArgumentException e) {
+                view.error("Invalid team. Allowed teams are White or Black.");
+                return null;
+            }
+            try {
+                client.joinGame(gameId, teamColor);
+            } catch (ResponseException e) {
+                if (e.code() == ResponseException.Code.AlreadyTaken) {
+                    view.error("That team is already taken.");
+                    return null;
+                }
+                throw e;
+            }
             ChessGame chessGame = new ChessGame();
             view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
             return null;
