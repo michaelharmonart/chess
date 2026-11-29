@@ -56,14 +56,4 @@ public class ResponseException extends Exception {
         }
         return Code.ServerError;
     }
-
-    public int toHttpStatusCode() {
-        return switch (code) {
-            case ServerError -> 500;
-            case Unauthorized -> 401;
-            case BadRequest -> 400;
-            case AlreadyTaken -> 403;
-            case NotFound -> 404;
-        };
-    }
 }

@@ -7,6 +7,7 @@ import model.GameData;
 import model.GameMetadata;
 import model.UserData;
 
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -32,24 +33,28 @@ public class MySqlDataAccess implements DataAccess{
             var statement = "SELECT username, passwordHash, email FROM user WHERE username=?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 preparedStatement.setString(1, username);
-                try (var resultSet = preparedStatement.executeQuery()) {
-                    return readUser(resultSet);
-                }
+                return getUserFromPreparedStatement(preparedStatement);
             }
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
     };
 
-    private UserData readUser(ResultSet resultSet) throws SQLException {
-        if (resultSet.next()) {
-            var username = resultSet.getString("username");
-            var passwordHash = resultSet.getString("passwordHash");
-            var email = resultSet.getString("email");
-            return new UserData(username, passwordHash, email);
+    private UserData getUserFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException {
+        try (var resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                return readUser(resultSet);
+            }
         }
         return null;
-    }
+    };
+
+    private UserData readUser(ResultSet resultSet) throws SQLException {
+        var username = resultSet.getString("username");
+        var passwordHash = resultSet.getString("passwordHash");
+        var email = resultSet.getString("email");
+        return new UserData(username, passwordHash, email);
+    };
 
     public void createAuth(AuthData authData) throws DataAccessException {
         var statement = "INSERT INTO auth (authToken, username) VALUES (?, ?)";
@@ -61,17 +66,21 @@ public class MySqlDataAccess implements DataAccess{
             var statement = "SELECT authToken, username FROM auth WHERE authToken=?";
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 preparedStatement.setString(1, authToken);
-                try (var resultSet = preparedStatement.executeQuery()) {
-                    if (resultSet.next()) {
-                        return readAuth(resultSet);
-                    }
-                }
+                return getAuthFromPreparedStatement(preparedStatement);
             }
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
-        return null;
     };
+
+    private AuthData getAuthFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException{
+        try (var resultSet = preparedStatement.executeQuery()) {
+            if (resultSet.next()) {
+                return readAuth(resultSet);
+            }
+        }
+        return null;
+    }
 
     private AuthData readAuth(ResultSet resultSet) throws SQLException {
         var authToken = resultSet.getString("authToken");
