@@ -1,5 +1,7 @@
 package server;
 
+import api.GameAPI;
+import api.UserAPI;
 import com.google.gson.Gson;
 import dataaccess.*;
 import service.UsernameTakenException;

@@ -3,7 +3,6 @@ package client.remote;
 import chess.ChessGame;
 import exception.ResponseException;
 import model.AuthData;
-import model.GameData;
 import model.GameMetadata;
 
 public interface ChessRemote  {

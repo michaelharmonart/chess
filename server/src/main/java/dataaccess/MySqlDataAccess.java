@@ -33,22 +33,22 @@ public class MySqlDataAccess implements DataAccess{
             try (var preparedStatement = conn.prepareStatement(statement)) {
                 preparedStatement.setString(1, username);
                 try (var resultSet = preparedStatement.executeQuery()) {
-                    if (resultSet.next()) {
-                        return readUser(resultSet);
-                    }
+                    return readUser(resultSet);
                 }
             }
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
-        return null;
     };
 
     private UserData readUser(ResultSet resultSet) throws SQLException {
-        var username = resultSet.getString("username");
-        var passwordHash = resultSet.getString("passwordHash");
-        var email = resultSet.getString("email");
-        return new UserData(username, passwordHash, email);
+        if (resultSet.next()) {
+            var username = resultSet.getString("username");
+            var passwordHash = resultSet.getString("passwordHash");
+            var email = resultSet.getString("email");
+            return new UserData(username, passwordHash, email);
+        }
+        return null;
     }
 
     public void createAuth(AuthData authData) throws DataAccessException {

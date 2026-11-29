@@ -4,8 +4,7 @@ import chess.ChessGame;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.GameData;
-import model.GameMetadata;
-import server.GameAPI;
+import api.GameAPI;
 
 
 public class GameService {

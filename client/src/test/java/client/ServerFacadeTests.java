@@ -1,8 +1,7 @@
 import exception.ResponseException;
-import model.GameMetadata;
 import org.junit.jupiter.api.*;
 import server.Server;
-import server.ServerFacade;
+import api.ServerFacade;
 
 
 public class ServerFacadeTests {

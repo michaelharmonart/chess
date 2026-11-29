@@ -5,12 +5,11 @@ import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.MemoryDataAccess;
 import model.GameData;
-import model.GameMetadata;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import server.GameAPI;
-import server.UserAPI;
+import api.GameAPI;
+import api.UserAPI;
 
 import static org.junit.jupiter.api.Assertions.*;
 

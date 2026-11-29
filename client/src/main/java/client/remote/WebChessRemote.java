@@ -3,9 +3,8 @@ package client.remote;
 import chess.ChessGame;
 import exception.ResponseException;
 import model.AuthData;
-import model.GameData;
 import model.GameMetadata;
-import server.ServerFacade;
+import api.ServerFacade;
 
 public class WebChessRemote implements ChessRemote{
     private final ServerFacade serverFacade;
