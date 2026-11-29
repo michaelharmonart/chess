@@ -24,7 +24,11 @@ public class ServerFacade {
         var request = buildRequest("POST", "/user", registerRequest);
         var response = sendRequest(request);
         var responseObject = handleResponse(response, UserAPI.RegisterResponse.class);
-        return new AuthData(responseObject.authToken(), responseObject.username());
+        if (responseObject == null) {
+            throw new ResponseException(ResponseException.Code.ServerError, "Couldn't parse the server response.");
+        }
+        var authToken = responseObject.authToken();
+        return new AuthData(authToken, responseObject.username());
     }
 
     public AuthData login(String username, String password) throws ResponseException {
@@ -32,6 +36,9 @@ public class ServerFacade {
         var request = buildRequest("POST", "/session", loginRequest);
         var response = sendRequest(request);
         var responseObject = handleResponse(response, UserAPI.RegisterResponse.class);
+        if (responseObject == null) {
+            throw new ResponseException(ResponseException.Code.ServerError, "Couldn't parse the server response.");
+        }
         return new AuthData(responseObject.authToken(), responseObject.username());
     }
 
@@ -46,6 +53,9 @@ public class ServerFacade {
         var request = buildAuthorizedRequest("POST", "/game", createGameRequest, authToken);
         var response = sendRequest(request);
         var responseObject = handleResponse(response, GameAPI.CreateGameResponse.class);
+        if (responseObject == null) {
+            throw new ResponseException(ResponseException.Code.ServerError, "Couldn't parse the server response.");
+        }
         return responseObject.gameID();
     }
 
@@ -53,6 +63,9 @@ public class ServerFacade {
         var request = buildAuthorizedRequest("GET", "/game", null, authToken);
         var response = sendRequest(request);
         var responseObject = handleResponse(response, GameAPI.ListGamesResponse.class);
+        if (responseObject == null) {
+            throw new ResponseException(ResponseException.Code.ServerError, "Couldn't parse the server response.");
+        }
         return responseObject.games();
     }
 
@@ -116,7 +129,7 @@ public class ServerFacade {
     private ResponseException errorFrom(HttpResponse<String> response) {
         var status = response.statusCode();
         try {
-            return ResponseException.fromJson(response.body());
+            return ResponseException.fromJson(response.body(), status);
         } catch (RuntimeException ignored) {
             return new ResponseException(ResponseException.fromHttpStatusCode(status), "other failure: " + status + response.body());
         }

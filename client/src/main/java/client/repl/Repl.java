@@ -3,6 +3,7 @@ package client.repl;
 import chess.ChessGame;
 import client.chessclient.ChessClient;
 import exception.ResponseException;
+import model.AuthData;
 import model.GameMetadata;
 import ui.ConsoleView;
 
@@ -56,12 +57,29 @@ public class Repl {
                     view.success(result);
                 }
             }
+        } catch (ResponseException ex) {
+            switch (ex.code()) {
+                case ResponseException.Code.ServerError -> view.error("""
+                        The server could not be reached or experienced an error.
+                        Check that the server is running and your internet is working properly.""");
+                case ResponseException.Code.BadRequest -> view.error("""
+                        Bad Request. Maybe your client is out of date?""");
+                case ResponseException.Code.Unauthorized -> view.error("""
+                        Authorization was refused. Try logging in again.""");
+
+                default -> view.error(String.format("%s: %s", ex.getClass().getSimpleName(), ex.getMessage()));
+            }
+
         } catch (Exception ex) {
-            view.error(ex.getMessage());
+            if (ex.getMessage() != null) {
+                view.error(String.format("%s: %s", ex.getClass().getSimpleName(), ex.getMessage()));
+            } else {
+                view.error(String.format("%s", ex.getClass().getSimpleName()));
+            }
         }
     }
 
-    abstract class CommandManager {
+    abstract static class CommandManager {
         public final Map<String, Command> commands = new HashMap<>();
 
         public record Command(int requiredParams, String usage, CommandHandler handler) {
@@ -103,7 +121,17 @@ public class Repl {
         }
 
         private String register(String[] params) throws Exception {
-            var authData = client.register(params[0], params[1], params[1]);
+            AuthData authData;
+            try {
+                authData = client.register(params[0], params[1], params[1]);
+            } catch (ResponseException e) {
+                if (e.code() == ResponseException.Code.AlreadyTaken) {
+                    view.error("""
+                            That username is already taken!""");
+                    return null;
+                }
+                throw e;
+            }
             commandManager = postLoginCommandManager;
             return String.format("You registered as %s.", authData.username());
         }

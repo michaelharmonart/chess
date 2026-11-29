@@ -9,8 +9,10 @@ public class ResponseException extends Exception {
 
     public enum Code {
         ServerError,
-        ClientError,
         NotFound,
+        Unauthorized,
+        BadRequest,
+        AlreadyTaken
     }
 
     final private Code code;
@@ -31,16 +33,26 @@ public class ResponseException extends Exception {
         return new ResponseException(status, message);
     }
 
+    public static ResponseException fromJson(String json, int httpStatusCode) {
+        var map = new Gson().fromJson(json, HashMap.class);
+        String message = map.get("message").toString();
+        return new ResponseException(fromHttpStatusCode(httpStatusCode), message);
+    }
+
     public Code code() {
         return code;
     }
 
     public static Code fromHttpStatusCode(int httpStatusCode) {
-        if (httpStatusCode == 404) {
-            return Code.NotFound;
-        }
-        if (httpStatusCode >= 400 && httpStatusCode < 500) {
-            return Code.ClientError;
+        var code = switch (httpStatusCode) {
+            case 404 -> Code.NotFound;
+            case 400 -> Code.BadRequest;
+            case 401 -> Code.Unauthorized;
+            case 403 -> Code.AlreadyTaken;
+            default -> null;
+        };
+        if (code != null) {
+            return code;
         }
         return Code.ServerError;
     }
@@ -48,7 +60,9 @@ public class ResponseException extends Exception {
     public int toHttpStatusCode() {
         return switch (code) {
             case ServerError -> 500;
-            case ClientError -> 400;
+            case Unauthorized -> 401;
+            case BadRequest -> 400;
+            case AlreadyTaken -> 403;
             case NotFound -> 404;
         };
     }
