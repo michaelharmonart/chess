@@ -1,7 +1,9 @@
 package client.remote;
 
+import chess.ChessGame;
 import exception.ResponseException;
 import model.AuthData;
+import model.GameData;
 import model.GameMetadata;
 import server.ServerFacade;
 
@@ -24,5 +26,8 @@ public class WebChessRemote implements ChessRemote{
     }
     public GameMetadata[] listGames(String authToken) throws ResponseException {
         return serverFacade.listGames(authToken);
+    }
+    public void joinGame(int gameId, ChessGame.TeamColor teamColor, String authToken)  throws ResponseException {
+        serverFacade.joinGame(gameId, teamColor, authToken);
     }
 }

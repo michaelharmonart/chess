@@ -1,7 +1,9 @@
 package client.remote;
 
+import chess.ChessGame;
 import exception.ResponseException;
 import model.AuthData;
+import model.GameData;
 import model.GameMetadata;
 
 public interface ChessRemote  {
@@ -10,4 +12,5 @@ public interface ChessRemote  {
     public void logout(String authToken) throws ResponseException;
     public int createGame(String gameName, String authToken) throws ResponseException;
     public GameMetadata[] listGames(String authToken) throws ResponseException;
+    public void joinGame(int gameId, ChessGame.TeamColor teamColor, String authToken) throws ResponseException;
 }

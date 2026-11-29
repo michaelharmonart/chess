@@ -1,5 +1,6 @@
 package client.chessclient;
 
+import chess.ChessGame;
 import client.remote.ChessRemote;
 import exception.ResponseException;
 import model.AuthData;
@@ -38,8 +39,8 @@ public class ChessClient {
         return remote.listGames(authData.authToken());
     }
 
-    public GameData joinGame(int gameId) {
-        return null;
+    public void joinGame(int gameId, ChessGame.TeamColor teamColor) throws ResponseException {
+        remote.joinGame(gameId, teamColor, authData.authToken());
     }
 
 }

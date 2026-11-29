@@ -129,7 +129,8 @@ public class Repl {
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
             commands.put("create", new Command(1, "Expected 1 argument: <gameName>", this::create));
             commands.put("games", new Command(0, "games doesn't take any arguments", this::games));
-            commands.put("join", new Command(1, "Expected 1 argument: <gameName>", this::join));
+            commands.put("join", new Command(1, "Expected 1 argument: <gameID>", this::join));
+            commands.put("watch", new Command(1, "Expected 1 argument: <gameID>", this::watch));
             commands.put("quit", new Command(0, "quit doesn't take any arguments", params -> quit()));
             commands.put("exit", new Command(0, "quit doesn't take any arguments", params -> quit()));
         }
@@ -141,7 +142,7 @@ public class Repl {
                     - logout
                     - create <gameName>
                     - games
-                    - join <gameID> <team>
+                    - join <gameID> <WHITE/BLACK>
                     - watch <gameID>
                     - quit/exit""";
         }
@@ -171,8 +172,19 @@ public class Repl {
         }
 
         private String join(String[] params) throws ResponseException {
+            var pickedIndex = Integer.parseInt(params[0]);
+            var gameId = indexGameMap.get(pickedIndex).gameID();
+            client.joinGame(gameId, ChessGame.TeamColor.valueOf(params[1]));
             ChessGame chessGame = new ChessGame();
             view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
+            return null;
+        }
+
+        private String watch(String[] params) throws ResponseException {
+            var pickedIndex = Integer.parseInt(params[0]);
+            var gameId = indexGameMap.get(pickedIndex).gameID();
+            ChessGame chessGame = new ChessGame();
+            view.printBoard(chessGame.getBoard(), ChessGame.TeamColor.WHITE);
             return null;
         }
 

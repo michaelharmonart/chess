@@ -1,5 +1,6 @@
 package server;
 
+import chess.ChessGame;
 import com.google.gson.Gson;
 import exception.ResponseException;
 import model.AuthData;
@@ -53,6 +54,13 @@ public class ServerFacade {
         var response = sendRequest(request);
         var responseObject = handleResponse(response, GameAPI.ListGamesResponse.class);
         return responseObject.games();
+    }
+
+    public void joinGame(int gameId, ChessGame.TeamColor playerColor, String authToken) throws ResponseException {
+        var joinGameRequest = new GameAPI.JoinGameRequest(playerColor.toString(), gameId);
+        var request = buildAuthorizedRequest("PUT", "/game", joinGameRequest, authToken);
+        var response = sendRequest(request);
+        var responseObject = handleResponse(response, null);
     }
 
     private HttpRequest buildRequest(String method, String path, Object body) {
