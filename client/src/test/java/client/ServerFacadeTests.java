@@ -29,7 +29,7 @@ public class ServerFacadeTests {
 
     @Test
     public void registerTest()  throws ResponseException{
-        serverFacade.register("test", "password", "email");
+        Assertions.assertDoesNotThrow(() -> serverFacade.register("test", "password", "email"));
     }
 
     @Test
@@ -41,7 +41,7 @@ public class ServerFacadeTests {
     @Test
     public void loginTest()  throws ResponseException{
         serverFacade.register("test", "password", "email");
-        serverFacade.login("test", "password");
+        Assertions.assertDoesNotThrow(() -> serverFacade.login("test", "password"));
     }
 
     @Test
@@ -54,7 +54,7 @@ public class ServerFacadeTests {
     public void logoutTest()  throws ResponseException{
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
-        serverFacade.logout(authData.authToken());
+        Assertions.assertDoesNotThrow(() -> serverFacade.logout(authData.authToken()));
     }
 
     @Test
@@ -68,7 +68,7 @@ public class ServerFacadeTests {
     public void createGameTest()  throws ResponseException{
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
-        serverFacade.createGame("game", authData.authToken());
+        Assertions.assertDoesNotThrow(() -> serverFacade.createGame("game", authData.authToken()));
     }
 
     @Test
