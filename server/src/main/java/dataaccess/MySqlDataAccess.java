@@ -187,26 +187,28 @@ public class MySqlDataAccess implements DataAccess{
         """
     };
 
+    private void setPreparedStatementParams(PreparedStatement preparedStatement, Object... params) throws SQLException {
+        for (int i = 0; i < params.length; i++) {
+            var param = params[i];
+            switch (param) {
+                case String p -> preparedStatement.setString(i + 1, p);
+                case Integer p -> preparedStatement.setString(i + 1, p.toString());
+                case null -> preparedStatement.setNull(i + 1, NULL);
+                default -> {
+                }
+            }
+        }
+    }
+
     private int executeUpdate(String statement, Object... params) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
             try (var preparedStatement = conn.prepareStatement(statement, RETURN_GENERATED_KEYS)) {
-                for (int i = 0; i < params.length; i++) {
-                    var param = params[i];
-                    switch (param) {
-                        case String p -> preparedStatement.setString(i + 1, p);
-                        case Integer p -> preparedStatement.setString(i + 1, p.toString());
-                        case null -> preparedStatement.setNull(i + 1, NULL);
-                        default -> {
-                        }
-                    }
-                }
+                setPreparedStatementParams(preparedStatement, params);
                 preparedStatement.executeUpdate();
-
                 var resultSet = preparedStatement.getGeneratedKeys();
                 if (resultSet.next()) {
                     return resultSet.getInt(1);
                 }
-
                 return 0;
             }
         } catch (SQLException ex) {
