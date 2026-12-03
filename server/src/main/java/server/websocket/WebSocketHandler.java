@@ -84,20 +84,6 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         }
     }
 
-    public void handleConnect(SessionConnection connection, UserGameCommand command)
-            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, BadRequestException {
-        logger.info("Connected!");
-        var gameId = command.getGameID();
-        GameData game = gameService.getGameData(gameId, command.getAuthToken());
-        var message = new LoadGameMessage(game);
-        sendMessage(connection, message);
-
-        var connectedUser = userService.getUsername(command.getAuthToken());
-        NotificationMessage notification = getConnectNotification(game, connectedUser);
-        connections.broadcastGameMessage(gameId, notification);
-        connections.add(gameId, connection);
-    }
-
     @NotNull
     private static NotificationMessage getConnectNotification(GameData game, String connectedUser) {
         NotificationMessage notification;
@@ -112,17 +98,39 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         return notification;
     }
 
+    public void handleConnect(SessionConnection connection, UserGameCommand command)
+            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, BadRequestException {
+        logger.info("Connected!");
+        var gameId = command.getGameID();
+        GameData game = gameService.getGameData(gameId, command.getAuthToken());
+        connections.add(gameId, connection);
+        var message = new LoadGameMessage(game);
+        sendMessage(connection, message);
+
+        var connectedUser = userService.getUsername(command.getAuthToken());
+        NotificationMessage notification = getConnectNotification(game, connectedUser);
+        connections.broadcastGameMessage(connection, gameId, notification);
+
+    }
+
     public void handleMakeMove(SessionConnection connection, MakeMoveCommand command)
-            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException {
+            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, BadRequestException {
         logger.info("Make move!");
+        var gameID = command.getGameID();
+        var move = command.getMove();
         try {
-            GameData game = gameService.makeMove(command.getGameID(), command.getMove(), command.getAuthToken());
+            GameData game = gameService.makeMove(gameID, move, command.getAuthToken());
             var message = new LoadGameMessage(game);
             sendMessage(connection, message);
+            connections.broadcastGameMessage(connection, gameID, message);
         } catch (InvalidMoveException e) {
-            logger.warning(String.format("Invalid move: %s", command.getMove()));
+            logger.warning(String.format("Invalid move: %s", move));
             sendMessage(connection, new ErrorMessage("Error: Invalid move"));
         }
+        var connectedUser = userService.getUsername(command.getAuthToken());
+        NotificationMessage notification = new NotificationMessage(String.format("%s made a move: %s", connectedUser, move));
+        connections.broadcastGameMessage(connection, gameID, notification);
+        logger.info("Move notification broadcast.");
     }
 
     public void handleLeave(SessionConnection connection, UserGameCommand command) {

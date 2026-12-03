@@ -11,7 +11,7 @@ import java.util.logging.Logger;
 public class ConnectionManager {
     private final Map<Connection, Integer> connections = new ConcurrentHashMap<>();
     private final Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
-    public void add(int gameID, Connection connection) {
+    public void add(int gameID, SessionConnection connection) {
         connections.put(connection, gameID);
     }
 
@@ -19,10 +19,13 @@ public class ConnectionManager {
         connections.remove(connection);
     }
 
-    public void broadcastGameMessage(int gameID, ServerMessage notification) {
+    public void broadcastGameMessage(SessionConnection excludeConnection, int gameID, ServerMessage notification) {
 
         for (var entrySet : connections.entrySet()) {
             var connection = entrySet.getKey();
+            if (connection.equals(excludeConnection)) {
+                continue;
+            }
             if (!entrySet.getValue().equals(gameID)) {
                 continue;
             }
