@@ -29,6 +29,7 @@ public class Repl {
         this.commandManager = preLoginCommandManager;
 
     }
+
     public void run(Scanner scanner) {
         view.welcome();
         while (running) {
@@ -102,7 +103,7 @@ public class Repl {
 
     }
 
-    public class PreLoginCommandManager extends CommandManager{
+    public class PreLoginCommandManager extends CommandManager {
         public PreLoginCommandManager() {
             commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
             commands.put("login", new Command(2, "Expected: <username> <password>", this::login));
@@ -143,15 +144,15 @@ public class Repl {
         }
 
 
-
         private String quit() {
             running = false;
             return "";
         }
     }
 
-    public class PostLoginCommandManager extends CommandManager{
+    public class PostLoginCommandManager extends CommandManager {
         private Map<Integer, GameMetadata> indexGameMap = new HashMap<>();
+
         public PostLoginCommandManager() {
             commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
@@ -224,7 +225,7 @@ public class Repl {
                 throw e;
             }
             ChessGame chessGame = new ChessGame();
-            view.printBoard(chessGame.getBoard(), chessGame.getTeamTurn());
+            view.printBoard(chessGame.getBoard(), teamColor);
             return null;
         }
 
