@@ -17,5 +17,15 @@
     <orderEntry type="library" name="google.code.gson" level="project" />
     <orderEntry type="library" name="io.javalin" level="project" />
     <orderEntry type="library" name="slf4j.simple" level="project" />
+    <orderEntry type="module-library">
+      <library name="glassfish.tyrus.bundles.standalone.client" type="repository">
+        <properties maven-id="org.glassfish.tyrus.bundles:tyrus-standalone-client:2.1.4" />
+        <CLASSES>
+          <root url="jar://$MAVEN_REPOSITORY$/org/glassfish/tyrus/bundles/tyrus-standalone-client/2.1.4/tyrus-standalone-client-2.1.4.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
   </component>
 </module>
