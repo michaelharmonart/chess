@@ -67,4 +67,16 @@ public class UserService {
         }
         dataAccess.deleteAuth(authorization);
     }
+
+    public String getUsername(String authorization)
+            throws BadRequestException, UnauthorizedException, DataAccessException {
+        if (authorization == null) {
+            throw new BadRequestException("All fields must be non null");
+        }
+        var authData = dataAccess.getAuth(authorization);
+        if (authData == null) {
+            throw new UnauthorizedException("Invalid authToken");
+        }
+        return authData.username();
+    }
 }

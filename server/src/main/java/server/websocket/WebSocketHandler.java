@@ -5,12 +5,16 @@ import com.google.gson.Gson;
 import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
+import org.jetbrains.annotations.NotNull;
+import service.BadRequestException;
 import service.GameService;
 import service.UnauthorizedException;
+import service.UserService;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
+import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
 
 import java.io.IOException;
@@ -18,9 +22,14 @@ import java.util.logging.Logger;
 
 public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsCloseHandler {
     private final Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
+
+    private final UserService userService;
     private final GameService gameService;
 
-    public WebSocketHandler(GameService gameService) {
+    private final ConnectionManager connections = new ConnectionManager();
+
+    public WebSocketHandler(UserService userService, GameService gameService) {
+        this.userService = userService;
         this.gameService = gameService;
     }
 
@@ -53,6 +62,9 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         } catch (DataAccessException e) {
             logger.warning(String.format("Failed to retrieve data: %s", e));
             sendMessage(connection, new ErrorMessage("Server Error: Failed to retrieve data"));
+        } catch (Exception e) {
+            logger.warning(String.format("Internal Error: %s", e));
+            sendMessage(connection, new ErrorMessage(String.format("Server Error: %s", e)));
         }
 
     }
@@ -73,11 +85,31 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
     }
 
     public void handleConnect(SessionConnection connection, UserGameCommand command)
-            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException {
+            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, BadRequestException {
         logger.info("Connected!");
-        GameData game = gameService.getGameData(command.getGameID(), command.getAuthToken());
+        var gameId = command.getGameID();
+        GameData game = gameService.getGameData(gameId, command.getAuthToken());
         var message = new LoadGameMessage(game);
         sendMessage(connection, message);
+
+        var connectedUser = userService.getUsername(command.getAuthToken());
+        NotificationMessage notification = getConnectNotification(game, connectedUser);
+        connections.broadcastGameMessage(gameId, notification);
+        connections.add(gameId, connection);
+    }
+
+    @NotNull
+    private static NotificationMessage getConnectNotification(GameData game, String connectedUser) {
+        NotificationMessage notification;
+        if (game.whiteUsername().equals(connectedUser)) {
+            notification = new NotificationMessage(String.format("%s connected to the game as White.", connectedUser));
+        } else if (game.blackUsername().equals(connectedUser)) {
+            notification = new NotificationMessage(String.format("%s connected to the game as White.", connectedUser));
+        } else {
+            notification = new NotificationMessage(String.format("%s connected to the game as an observer.",
+                    connectedUser));
+        }
+        return notification;
     }
 
     public void handleMakeMove(SessionConnection connection, MakeMoveCommand command)
