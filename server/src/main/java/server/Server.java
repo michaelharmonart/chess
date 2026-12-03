@@ -5,6 +5,7 @@ import api.UserAPI;
 import com.google.gson.Gson;
 import dataaccess.*;
 import dataaccess.sql.MySqlDataAccess;
+import server.websocket.WebSocketHandler;
 import service.UsernameTakenException;
 import io.javalin.*;
 import io.javalin.http.Context;
@@ -15,6 +16,7 @@ import java.util.Map;
 public class Server {
 
     private final Javalin javalin;
+    private final WebSocketHandler webSocketHandler;
 
     private final UserService userService;
     private final GameService gameService;
@@ -38,6 +40,8 @@ public class Server {
         gameService = new GameService(dataAccess);
         adminService = new AdminService(dataAccess);
 
+        webSocketHandler = new WebSocketHandler(userService, gameService);
+
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         javalin.delete("/db", this::handleClear);
         javalin.post("/user", this::handleRegister);
@@ -47,6 +51,11 @@ public class Server {
         javalin.post("/game", this::handleCreateGame);
         javalin.put("game", this::handleJoinGame);
         javalin.exception(Exception.class, this::handleException);
+        javalin.ws("/ws", ws -> {
+            ws.onConnect(webSocketHandler);
+            ws.onMessage(webSocketHandler);
+            ws.onClose(webSocketHandler);
+        });
     }
 
     public int run(int desiredPort) {

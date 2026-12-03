@@ -1,4 +1,4 @@
-package client.remote;
+package remote;
 
 import chess.ChessGame;
 import exception.ResponseException;

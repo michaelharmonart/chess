@@ -86,4 +86,17 @@ public class GameService {
         }
         dataAccess.updateGame(newGameData);
     }
+
+    public GameData getGameData(int gameID, String authToken) throws DataAccessException, UnauthorizedException, InvalidGameException{
+        var authData = dataAccess.getAuth(authToken);
+        if (authData == null) {
+            throw new UnauthorizedException("Invalid authToken");
+        }
+        var game = dataAccess.getGame(gameID);
+        if (game == null) {
+            throw new InvalidGameException("Invalid gameID");
+        }
+        return new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), game.game());
+    }
+
 }

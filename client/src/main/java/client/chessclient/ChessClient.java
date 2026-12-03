@@ -1,7 +1,7 @@
 package client.chessclient;
 
 import chess.ChessGame;
-import client.remote.ChessRemote;
+import remote.ChessRemote;
 import exception.ResponseException;
 import model.AuthData;
 import model.GameMetadata;

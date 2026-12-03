@@ -158,7 +158,7 @@ public class Repl {
             commands.put("logout", new Command(0, "logout doesn't take any arguments", params -> logout()));
             commands.put("create", new Command(1, "Expected 1 argument: <gameName>", this::create));
             commands.put("games", new Command(0, "games doesn't take any arguments", this::games));
-            commands.put("join", new Command(2, "Expected 2 argument: <gameID> <WHITE/BLACK>", this::join));
+            commands.put("join", new Command(2, "Expected 2 arguments: <gameID> <WHITE/BLACK>", this::join));
             commands.put("watch", new Command(1, "Expected 1 argument: <gameID>", this::watch));
             commands.put("quit", new Command(0, "quit doesn't take any arguments", params -> quit()));
             commands.put("exit", new Command(0, "quit doesn't take any arguments", params -> quit()));
@@ -201,7 +201,13 @@ public class Repl {
         }
 
         private String join(String[] params) throws ResponseException {
-            var pickedIndex = Integer.parseInt(params[0]);
+            int pickedIndex;
+            try {
+                pickedIndex = Integer.parseInt(params[0]);
+            } catch (NumberFormatException e) {
+                view.error("The entered value should be a number, not the game name.");
+                return null;
+            }
             var game = indexGameMap.get(pickedIndex);
             if (game == null) {
                 view.error("Invalid game number. Run `games` and then join using a game number from it.");

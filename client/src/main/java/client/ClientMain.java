@@ -1,7 +1,7 @@
 package client;
 
 import client.chessclient.ChessClient;
-import client.remote.WebChessRemote;
+import remote.WebChessRemote;
 import ui.ConsoleView;
 import client.repl.Repl;
 
