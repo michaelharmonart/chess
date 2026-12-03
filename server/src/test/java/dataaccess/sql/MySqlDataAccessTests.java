@@ -6,10 +6,8 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
-import dataaccess.MySqlDataAccess;
 import model.AuthData;
 import model.GameData;
-import model.GameMetadata;
 import model.UserData;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,7 +53,7 @@ public class MySqlDataAccessTests {
         var originalUser = new UserData("username", "hash", "email");
         dataAccess.createUser(originalUser);
         var user = dataAccess.getUser(originalUser.username());
-        assertEquals(originalUser,user);
+        assertEquals(originalUser, user);
     }
 
     @Test
@@ -117,8 +115,8 @@ public class MySqlDataAccessTests {
 
     @Test
     void listGames() throws DataAccessException {
-        var originalGames = new GameData[] {new GameData(0, null, null, "game", new ChessGame())};
-        for (var game: originalGames) {
+        var originalGames = new GameData[]{new GameData(0, null, null, "game", new ChessGame())};
+        for (var game : originalGames) {
             dataAccess.createGame(game);
 
         }

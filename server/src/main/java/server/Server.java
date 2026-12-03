@@ -4,6 +4,7 @@ import api.GameAPI;
 import api.UserAPI;
 import com.google.gson.Gson;
 import dataaccess.*;
+import dataaccess.sql.MySqlDataAccess;
 import service.UsernameTakenException;
 import io.javalin.*;
 import io.javalin.http.Context;
@@ -88,14 +89,16 @@ public class Server {
         context.result("{}");
     }
 
-    private void handleListGames(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
+    private void handleListGames(Context context)
+            throws DataAccessException, UnauthorizedException, BadRequestException {
         var authToken = context.header("authorization");
         var serializer = new Gson();
         var listGamesResponse = gameService.listGames(authToken);
         context.result(serializer.toJson(listGamesResponse));
     }
 
-    private void handleCreateGame(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
+    private void handleCreateGame(Context context)
+            throws DataAccessException, UnauthorizedException, BadRequestException {
         var authToken = context.header("authorization");
         var serializer = new Gson();
         var createGameRequest = serializer.fromJson(context.body(), GameAPI.CreateGameRequest.class);
@@ -103,7 +106,8 @@ public class Server {
         context.result(serializer.toJson(createGameResponse));
     }
 
-    private void handleJoinGame(Context context) throws DataAccessException, UnauthorizedException, BadRequestException {
+    private void handleJoinGame(Context context)
+            throws DataAccessException, UnauthorizedException, BadRequestException {
         var authToken = context.header("authorization");
         var serializer = new Gson();
         var joinGameRequest = serializer.fromJson(context.body(), GameAPI.JoinGameRequest.class);
@@ -124,7 +128,7 @@ public class Server {
         var serializer = new Gson();
         if (e instanceof BadRequestException) {
             var body = serializer.toJson(
-                Map.of("message", String.format("Error: bad request (%s)", e.getMessage()))
+                    Map.of("message", String.format("Error: bad request (%s)", e.getMessage()))
             );
             context.status(400);
             context.result(body);

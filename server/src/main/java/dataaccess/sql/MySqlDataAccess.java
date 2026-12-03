@@ -1,7 +1,11 @@
-package dataaccess;
+package dataaccess.sql;
 
 import chess.ChessGame;
 import com.google.gson.Gson;
+
+import dataaccess.DataAccess;
+import dataaccess.DataAccessException;
+import dataaccess.DatabaseManager;
 import model.AuthData;
 import model.GameData;
 import model.GameMetadata;
@@ -15,7 +19,7 @@ import java.util.ArrayList;
 import static java.sql.Statement.RETURN_GENERATED_KEYS;
 import static java.sql.Types.NULL;
 
-public class MySqlDataAccess implements DataAccess{
+public class MySqlDataAccess implements DataAccess {
     public MySqlDataAccess() throws DataAccessException {
         configureDatabase();
     }
@@ -26,7 +30,9 @@ public class MySqlDataAccess implements DataAccess{
     public void createUser(UserData user) throws DataAccessException {
         var statement = "INSERT INTO user (username, passwordHash, email) VALUES (?, ?, ?)";
         executeUpdate(statement, user.username(), user.passwordHash(), user.email());
-    };
+    }
+
+    ;
 
     public UserData getUser(String username) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
@@ -38,7 +44,9 @@ public class MySqlDataAccess implements DataAccess{
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
-    };
+    }
+
+    ;
 
     private UserData getUserFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException {
         try (var resultSet = preparedStatement.executeQuery()) {
@@ -47,19 +55,25 @@ public class MySqlDataAccess implements DataAccess{
             }
         }
         return null;
-    };
+    }
+
+    ;
 
     private UserData readUser(ResultSet resultSet) throws SQLException {
         var username = resultSet.getString("username");
         var passwordHash = resultSet.getString("passwordHash");
         var email = resultSet.getString("email");
         return new UserData(username, passwordHash, email);
-    };
+    }
+
+    ;
 
     public void createAuth(AuthData authData) throws DataAccessException {
         var statement = "INSERT INTO auth (authToken, username) VALUES (?, ?)";
         executeUpdate(statement, authData.authToken(), authData.username());
-    };
+    }
+
+    ;
 
     public AuthData getAuth(String authToken) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
@@ -71,9 +85,11 @@ public class MySqlDataAccess implements DataAccess{
         } catch (Exception exc) {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
-    };
+    }
 
-    private AuthData getAuthFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException{
+    ;
+
+    private AuthData getAuthFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException {
         try (var resultSet = preparedStatement.executeQuery()) {
             if (resultSet.next()) {
                 return readAuth(resultSet);
@@ -86,12 +102,16 @@ public class MySqlDataAccess implements DataAccess{
         var authToken = resultSet.getString("authToken");
         var username = resultSet.getString("username");
         return new AuthData(authToken, username);
-    };
+    }
+
+    ;
 
     public void deleteAuth(String authToken) throws DataAccessException {
         var statement = "DELETE FROM auth WHERE authToken=?";
         executeUpdate(statement, authToken);
-    };
+    }
+
+    ;
 
     public GameData createGame(GameData game) throws DataAccessException {
         var statement = "INSERT INTO game (whiteUsername, blackUsername, gameName, game) VALUES (?, ?, ?, ?)";
@@ -99,7 +119,9 @@ public class MySqlDataAccess implements DataAccess{
         var gameString = serializer.toJson(game.game());
         var id = executeUpdate(statement, game.whiteUsername(), game.blackUsername(), game.gameName(), gameString);
         return game.setId(id);
-    };
+    }
+
+    ;
 
     public GameData getGame(int gameID) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
@@ -116,7 +138,9 @@ public class MySqlDataAccess implements DataAccess{
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
         return null;
-    };
+    }
+
+    ;
 
     private GameData readGame(ResultSet resultSet) throws SQLException {
         var id = resultSet.getInt("id");
@@ -127,15 +151,20 @@ public class MySqlDataAccess implements DataAccess{
         var serializer = new Gson();
         var game = serializer.fromJson(gameString, ChessGame.class);
         return new GameData(id, whiteUsername, blackUsername, gameName, game);
-    };
+    }
+
+    ;
 
 
     public void updateGame(GameData gameData) throws DataAccessException {
         var statement = "UPDATE game SET whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE id=?";
         var serializer = new Gson();
         var gameString = serializer.toJson(gameData.game());
-        executeUpdate(statement, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), gameString, gameData.gameID());
-    };
+        executeUpdate(statement, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), gameString,
+                gameData.gameID());
+    }
+
+    ;
 
     public GameMetadata[] listGames() throws DataAccessException {
         var result = new ArrayList<GameMetadata>();
@@ -152,15 +181,18 @@ public class MySqlDataAccess implements DataAccess{
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
         return result.toArray(new GameMetadata[0]);
-    };
+    }
+
+    ;
 
     public void clear() throws DataAccessException {
         for (String tableName : tableNames) {
             executeUpdate(String.format("TRUNCATE TABLE %s", tableName));
         }
     }
+
     private final String[] createStatements = {
-        """
+            """
         CREATE TABLE IF NOT EXISTS user (
             `username` varchar(256) NOT NULL,
             `passwordHash` varchar(256) NOT NULL,
@@ -168,14 +200,14 @@ public class MySqlDataAccess implements DataAccess{
             PRIMARY KEY (`username`)
         )
         """,
-        """
+            """
         CREATE TABLE IF NOT EXISTS auth (
             `authToken` varchar(256) NOT NULL,
             `username` varchar(256) NOT NULL,
             PRIMARY KEY (`authToken`)
         )
         """,
-        """
+            """
         CREATE TABLE IF NOT EXISTS game (
             `id` int NOT NULL AUTO_INCREMENT,
             `whiteUsername` varchar(256),
@@ -216,7 +248,7 @@ public class MySqlDataAccess implements DataAccess{
         }
     }
 
-    private void configureDatabase() throws DataAccessException{
+    private void configureDatabase() throws DataAccessException {
         DatabaseManager.createDatabase();
         try (var conn = DatabaseManager.getConnection()) {
             for (var statement : createStatements) {
