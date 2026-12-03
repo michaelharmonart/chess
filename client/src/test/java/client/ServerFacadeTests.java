@@ -1,3 +1,5 @@
+package client;
+
 import exception.ResponseException;
 import org.junit.jupiter.api.*;
 import server.Server;
@@ -28,51 +30,51 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void registerTest()  throws ResponseException{
+    public void registerTest() throws ResponseException {
         Assertions.assertDoesNotThrow(() -> serverFacade.register("test", "password", "email"));
     }
 
     @Test
-    public void registerTakenTest()  throws ResponseException{
+    public void registerTakenTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         Assertions.assertThrows(ResponseException.class, () -> serverFacade.register("test", "password", "email"));
     }
 
     @Test
-    public void loginTest()  throws ResponseException{
+    public void loginTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         Assertions.assertDoesNotThrow(() -> serverFacade.login("test", "password"));
     }
 
     @Test
-    public void loginBadPasswordTest()  throws ResponseException{
+    public void loginBadPasswordTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         Assertions.assertThrows(ResponseException.class, () -> serverFacade.login("test", "bad"));
     }
 
     @Test
-    public void logoutTest()  throws ResponseException{
+    public void logoutTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         Assertions.assertDoesNotThrow(() -> serverFacade.logout(authData.authToken()));
     }
 
     @Test
-    public void logoutBadAuthTest()  throws ResponseException{
+    public void logoutBadAuthTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         Assertions.assertThrows(ResponseException.class, () -> serverFacade.logout("BadAuth"));
     }
 
     @Test
-    public void createGameTest()  throws ResponseException{
+    public void createGameTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         Assertions.assertDoesNotThrow(() -> serverFacade.createGame("game", authData.authToken()));
     }
 
     @Test
-    public void createGameBadAuthTest()  throws ResponseException{
+    public void createGameBadAuthTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         Assertions.assertThrows(ResponseException.class, () -> serverFacade.createGame("game", "BadAuth"));
@@ -80,7 +82,7 @@ public class ServerFacadeTests {
 
 
     @Test
-    public void listGamesTest()  throws ResponseException{
+    public void listGamesTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         serverFacade.createGame("game", authData.authToken());
@@ -89,7 +91,7 @@ public class ServerFacadeTests {
     }
 
     @Test
-    public void listGamesBadAuthTest()  throws ResponseException{
+    public void listGamesBadAuthTest() throws ResponseException {
         serverFacade.register("test", "password", "email");
         var authData = serverFacade.login("test", "password");
         serverFacade.createGame("game", authData.authToken());
