@@ -86,8 +86,9 @@ public class ChessGame {
         }
 
         if (!validMoves(move.getStartPosition()).contains(move)) {
-            throw new InvalidMoveException("Invalid move: That move would put the current team in chess.");
+            throw new InvalidMoveException("Invalid move.");
         }
+
         board.movePiece(move);
         currentTeam = (currentTeam == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
     }
@@ -181,6 +182,10 @@ public class ChessGame {
 
         }
         return true;
+    }
+
+    public boolean isGameOver() {
+        return isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK);
     }
 
     /**

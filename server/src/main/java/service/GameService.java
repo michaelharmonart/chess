@@ -66,23 +66,24 @@ public class GameService {
         if (authData == null) {
             throw new UnauthorizedException("Invalid authToken");
         }
-        var game = dataAccess.getGame(joinGameRequest.gameID());
-        if (game == null) {
+        var gameData = dataAccess.getGame(joinGameRequest.gameID());
+        if (gameData == null) {
             throw new InvalidGameException("Invalid gameID");
         }
+        var chessGame = gameData.game();
         GameData newGameData;
         switch (joinGameRequest.playerColor()) {
             case "WHITE" -> {
-                if (game.whiteUsername() != null) {
+                if (gameData.whiteUsername() != null) {
                     throw new TeamTakenException("Team already taken");
                 }
-                newGameData = new GameData(game.gameID(), authData.username(), game.blackUsername(), game.gameName(), game.game());
+                newGameData = new GameData(gameData.gameID(), authData.username(), gameData.blackUsername(), gameData.gameName(), chessGame);
             }
             case "BLACK" -> {
-                if (game.blackUsername() != null) {
+                if (gameData.blackUsername() != null) {
                     throw new TeamTakenException("Team already taken");
                 }
-                newGameData = new GameData(game.gameID(), game.whiteUsername(), authData.username(), game.gameName(), game.game());
+                newGameData = new GameData(gameData.gameID(), gameData.whiteUsername(), authData.username(), gameData.gameName(), chessGame);
             }
             default -> throw new BadRequestException("Invalid teamColor");
         }
@@ -103,8 +104,22 @@ public class GameService {
 
     public GameData makeMove(int gameID, ChessMove move, String authToken)
             throws DataAccessException, UnauthorizedException, InvalidGameException, InvalidMoveException {
+        var authData = dataAccess.getAuth(authToken);
+        if (authData == null) {
+            throw new UnauthorizedException("Invalid authToken");
+        }
         var gameData = getGameData(gameID, authToken);
-        gameData.game().makeMove(move);
+        var game = gameData.game();
+        var currentUserTurn = switch (game.getTeamTurn()) {
+            case WHITE -> gameData.whiteUsername();
+            case BLACK -> gameData.blackUsername();
+        };
+        if (!authData.username().equals(currentUserTurn)) {
+            throw new InvalidMoveException("It is currently not your turn.");
+        }
+
+        var chessGame = gameData.game();
+        chessGame.makeMove(move);
         return gameData;
     }
 

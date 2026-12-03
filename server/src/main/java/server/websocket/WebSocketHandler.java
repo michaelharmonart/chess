@@ -1,5 +1,6 @@
 package server.websocket;
 
+import chess.ChessGame;
 import chess.InvalidMoveException;
 import com.google.gson.Gson;
 import dataaccess.DataAccessException;
@@ -117,20 +118,39 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, BadRequestException {
         logger.info("Make move!");
         var gameID = command.getGameID();
+        var auth = command.getAuthToken();
         var move = command.getMove();
+        GameData gameData;
         try {
-            GameData game = gameService.makeMove(gameID, move, command.getAuthToken());
-            var message = new LoadGameMessage(game);
+            gameData = gameService.makeMove(gameID, move, command.getAuthToken());
+            var message = new LoadGameMessage(gameData);
             sendMessage(connection, message);
             connections.broadcastGameMessage(connection, gameID, message);
         } catch (InvalidMoveException e) {
             logger.warning(String.format("Invalid move: %s", move));
             sendMessage(connection, new ErrorMessage("Error: Invalid move"));
+            return;
         }
-        var connectedUser = userService.getUsername(command.getAuthToken());
+
+        var connectedUser = userService.getUsername(auth);
         NotificationMessage notification = new NotificationMessage(String.format("%s made a move: %s", connectedUser, move));
         connections.broadcastGameMessage(connection, gameID, notification);
         logger.info("Move notification broadcast.");
+
+        var game = gameData.game();
+        if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.whiteUsername()));
+            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+        } if (game.isInStalemate(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.blackUsername()));
+            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+        } if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.whiteUsername()));
+            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+        } if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.blackUsername()));
+            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+        }
     }
 
     public void handleLeave(SessionConnection connection, UserGameCommand command) {
