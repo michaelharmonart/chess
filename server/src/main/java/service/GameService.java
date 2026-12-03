@@ -1,6 +1,8 @@
 package service;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.InvalidMoveException;
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.GameData;
@@ -97,6 +99,13 @@ public class GameService {
             throw new InvalidGameException("Invalid gameID");
         }
         return new GameData(game.gameID(), game.whiteUsername(), game.blackUsername(), game.gameName(), game.game());
+    }
+
+    public GameData makeMove(int gameID, ChessMove move, String authToken)
+            throws DataAccessException, UnauthorizedException, InvalidGameException, InvalidMoveException {
+        var gameData = getGameData(gameID, authToken);
+        gameData.game().makeMove(move);
+        return gameData;
     }
 
 }

@@ -40,7 +40,7 @@ public class Server {
         gameService = new GameService(dataAccess);
         adminService = new AdminService(dataAccess);
 
-        webSocketHandler = new WebSocketHandler(userService, gameService);
+        webSocketHandler = new WebSocketHandler(gameService);
 
         javalin = Javalin.create(config -> config.staticFiles.add("web"));
         javalin.delete("/db", this::handleClear);
