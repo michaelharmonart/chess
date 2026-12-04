@@ -99,7 +99,7 @@ public class ChessGame {
             if (isBoardInCheck(moveBoard, teamColor)) {
                 throw new InvalidMoveException("That move would leave you in check.");
             }
-            throw new InvalidMoveException();
+            throw new InvalidMoveException("That is not an allowed move.");
         }
 
         board.movePiece(move);
