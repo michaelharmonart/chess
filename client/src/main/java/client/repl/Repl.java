@@ -171,7 +171,7 @@ public class Repl implements NotificationObserver, LoadGameObserver {
     }
 
     public class PostLoginCommandManager extends CommandManager {
-        private Map<Integer, GameMetadata> indexGameMap = new HashMap<>();
+        private final Map<Integer, GameMetadata> indexGameMap = new HashMap<>();
 
         public PostLoginCommandManager() {
             commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));

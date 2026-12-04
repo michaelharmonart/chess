@@ -183,7 +183,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         try {
             gameService.resign(gameID, auth);
         } catch (GameOverException e) {
-            logger.warning(String.format("Attempted resign after game over"));
+            logger.warning("Attempted resign after game over");
             sendMessage(connection, new ErrorMessage("You may not resign as the game has already ended."));
             return;
         }

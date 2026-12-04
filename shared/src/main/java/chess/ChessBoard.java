@@ -87,12 +87,12 @@ public class ChessBoard implements Iterable<ChessPosition> {
     }
 
     public void movePiece(ChessMove move) {
-        ChessPiece piece = getPiece(move.getStartPosition());
-        removePiece(move.getStartPosition());
-        if (move.getPromotionPiece() != null) {
-            setPiece(move.getEndPosition(), new ChessPiece(piece.getTeamColor(), move.getPromotionPiece()));
+        ChessPiece piece = getPiece(move.startPosition());
+        removePiece(move.startPosition());
+        if (move.promotionPiece() != null) {
+            setPiece(move.endPosition(), new ChessPiece(piece.getTeamColor(), move.promotionPiece()));
         } else {
-            setPiece(move.getEndPosition(), piece);
+            setPiece(move.endPosition(), piece);
         }
     }
 

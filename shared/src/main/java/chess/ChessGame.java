@@ -87,7 +87,7 @@ public class ChessGame {
         if (gameOver) {
             throw new InvalidMoveException("Invalid move: The game is now over.");
         }
-        ChessPiece piece = board.getPiece(move.getStartPosition());
+        ChessPiece piece = board.getPiece(move.startPosition());
         if (piece == null) {
             throw new InvalidMoveException("Invalid move: No piece at specified position.");
         }
@@ -96,13 +96,14 @@ public class ChessGame {
             throw new InvalidMoveException("Invalid move: Not the current team's piece.");
         }
 
-        if (!validMoves(move.getStartPosition()).contains(move)) {
+        if (!validMoves(move.startPosition()).contains(move)) {
             throw new InvalidMoveException("Invalid move.");
         }
 
         board.movePiece(move);
         currentTeam = (currentTeam == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
-        if (isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
+        if (isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(
+                TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
             gameOver = true;
         }
     }
@@ -132,7 +133,7 @@ public class ChessGame {
                 }
             } else {
                 for (ChessMove move : piece.pieceMoves(board, position)) {
-                    opposingPieceAttackPositions.add(move.getEndPosition());
+                    opposingPieceAttackPositions.add(move.endPosition());
                 }
             }
         }

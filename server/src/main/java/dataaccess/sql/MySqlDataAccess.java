@@ -2,7 +2,6 @@ package dataaccess.sql;
 
 import chess.ChessGame;
 import com.google.gson.Gson;
-
 import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import dataaccess.DatabaseManager;
@@ -32,8 +31,6 @@ public class MySqlDataAccess implements DataAccess {
         executeUpdate(statement, user.username(), user.passwordHash(), user.email());
     }
 
-    ;
-
     public UserData getUser(String username) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
             var statement = "SELECT username, passwordHash, email FROM user WHERE username=?";
@@ -46,8 +43,6 @@ public class MySqlDataAccess implements DataAccess {
         }
     }
 
-    ;
-
     private UserData getUserFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException {
         try (var resultSet = preparedStatement.executeQuery()) {
             if (resultSet.next()) {
@@ -57,8 +52,6 @@ public class MySqlDataAccess implements DataAccess {
         return null;
     }
 
-    ;
-
     private UserData readUser(ResultSet resultSet) throws SQLException {
         var username = resultSet.getString("username");
         var passwordHash = resultSet.getString("passwordHash");
@@ -66,14 +59,10 @@ public class MySqlDataAccess implements DataAccess {
         return new UserData(username, passwordHash, email);
     }
 
-    ;
-
     public void createAuth(AuthData authData) throws DataAccessException {
         var statement = "INSERT INTO auth (authToken, username) VALUES (?, ?)";
         executeUpdate(statement, authData.authToken(), authData.username());
     }
-
-    ;
 
     public AuthData getAuth(String authToken) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
@@ -86,8 +75,6 @@ public class MySqlDataAccess implements DataAccess {
             throw new DataAccessException(String.format("Unable to read data: %s", exc.getMessage()));
         }
     }
-
-    ;
 
     private AuthData getAuthFromPreparedStatement(PreparedStatement preparedStatement) throws SQLException {
         try (var resultSet = preparedStatement.executeQuery()) {
@@ -104,14 +91,10 @@ public class MySqlDataAccess implements DataAccess {
         return new AuthData(authToken, username);
     }
 
-    ;
-
     public void deleteAuth(String authToken) throws DataAccessException {
         var statement = "DELETE FROM auth WHERE authToken=?";
         executeUpdate(statement, authToken);
     }
-
-    ;
 
     public GameData createGame(GameData game) throws DataAccessException {
         var statement = "INSERT INTO game (whiteUsername, blackUsername, gameName, game) VALUES (?, ?, ?, ?)";
@@ -120,8 +103,6 @@ public class MySqlDataAccess implements DataAccess {
         var id = executeUpdate(statement, game.whiteUsername(), game.blackUsername(), game.gameName(), gameString);
         return game.setId(id);
     }
-
-    ;
 
     public GameData getGame(int gameID) throws DataAccessException {
         try (var conn = DatabaseManager.getConnection()) {
@@ -140,8 +121,6 @@ public class MySqlDataAccess implements DataAccess {
         return null;
     }
 
-    ;
-
     private GameData readGame(ResultSet resultSet) throws SQLException {
         var id = resultSet.getInt("id");
         var whiteUsername = resultSet.getString("whiteUsername");
@@ -153,8 +132,6 @@ public class MySqlDataAccess implements DataAccess {
         return new GameData(id, whiteUsername, blackUsername, gameName, game);
     }
 
-    ;
-
 
     public void updateGame(GameData gameData) throws DataAccessException {
         var statement = "UPDATE game SET whiteUsername=?, blackUsername=?, gameName=?, game=? WHERE id=?";
@@ -163,8 +140,6 @@ public class MySqlDataAccess implements DataAccess {
         executeUpdate(statement, gameData.whiteUsername(), gameData.blackUsername(), gameData.gameName(), gameString,
                 gameData.gameID());
     }
-
-    ;
 
     public GameMetadata[] listGames() throws DataAccessException {
         var result = new ArrayList<GameMetadata>();
@@ -182,8 +157,6 @@ public class MySqlDataAccess implements DataAccess {
         }
         return result.toArray(new GameMetadata[0]);
     }
-
-    ;
 
     public void clear() throws DataAccessException {
         for (String tableName : tableNames) {
