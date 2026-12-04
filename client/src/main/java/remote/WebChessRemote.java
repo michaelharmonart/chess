@@ -58,4 +58,8 @@ public class WebChessRemote implements ChessRemote {
         wsFacade.setLoadGameObserver(loadGameObserver);
     }
 
+    public void resign(int gameId, String authToken) throws ResponseException {
+        wsFacade.resign(gameId, authToken);
+    }
+
 }

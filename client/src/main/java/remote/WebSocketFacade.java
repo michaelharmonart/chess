@@ -37,6 +37,15 @@ public class WebSocketFacade extends Endpoint {
     public void onOpen(Session session, EndpointConfig endpointConfig) {
     }
 
+
+    public void setNotificationObserver(NotificationObserver notificationObserver) {
+        this.notificationObserver = notificationObserver;
+    }
+
+    public void setLoadGameObserver(LoadGameObserver loadGameObserver) {
+        this.loadGameObserver = loadGameObserver;
+    }
+
     private void messageHandler(String messageString) {
         ServerMessage serverMessage = new Gson().fromJson(messageString, ServerMessage.class);
         var messageType = serverMessage.getServerMessageType();
@@ -50,13 +59,6 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void connect(int gameID, String authToken) throws ResponseException {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
-    }
-
-    public void leave(int gameID, String authToken) throws ResponseException {
-        sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
-    }
 
     private void sendCommand(UserGameCommand command) throws ResponseException {
         try {
@@ -66,12 +68,17 @@ public class WebSocketFacade extends Endpoint {
         }
     }
 
-    public void setNotificationObserver(NotificationObserver notificationObserver) {
-        this.notificationObserver = notificationObserver;
+
+    public void connect(int gameID, String authToken) throws ResponseException {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.CONNECT, authToken, gameID));
     }
 
-    public void setLoadGameObserver(LoadGameObserver loadGameObserver) {
-        this.loadGameObserver = loadGameObserver;
+    public void leave(int gameID, String authToken) throws ResponseException {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.LEAVE, authToken, gameID));
+    }
+
+    public void resign(int gameID, String authToken) throws ResponseException {
+        sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
     }
 
 }

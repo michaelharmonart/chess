@@ -321,7 +321,8 @@ public class Repl implements NotificationObserver, LoadGameObserver {
             return null;
         }
 
-        private String resign(String[] params) {
+        private String resign(String[] params) throws ResponseException {
+            client.resign();
             return null;
         }
     }

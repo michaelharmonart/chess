@@ -18,6 +18,14 @@ public class ChessClient {
     }
 
 
+    public void setCurrentGame(GameData gameData) {
+        this.currentGame = gameData;
+    }
+
+    public ChessGame.TeamColor getCurrentTeam() {
+        return currentTeam;
+    }
+
     public AuthData register(String username, String password, String email) throws ResponseException {
         var returnedAuthData = remote.register(username, password, email);
         this.authData = returnedAuthData;
@@ -54,13 +62,9 @@ public class ChessClient {
     public void leaveGame() throws ResponseException {
         remote.leaveGame(currentGame.gameID(), authData.authToken());
     }
-
-    public void setCurrentGame(GameData gameData) {
-        this.currentGame = gameData;
-    }
-
-    public ChessGame.TeamColor getCurrentTeam() {
-        return currentTeam;
+    
+    public void resign() throws ResponseException {
+        remote.resign(currentGame.gameID(), authData.authToken());
     }
 
 }
