@@ -55,6 +55,10 @@ public class WebChessRemote implements ChessRemote {
         wsFacade.setNotificationObserver(notificationObserver);
     }
 
+    public void setErrorObserver(ErrorObserver errorObserver) {
+        wsFacade.setErrorObserver(errorObserver);
+    }
+
     public void setLoadGameObserver(LoadGameObserver loadGameObserver) {
         wsFacade.setLoadGameObserver(loadGameObserver);
     }

@@ -6,6 +6,7 @@ import exception.ResponseException;
 import jakarta.websocket.*;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
+import websocket.messages.ErrorMessage;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
 import websocket.messages.ServerMessage;
@@ -18,6 +19,7 @@ import java.util.List;
 public class WebSocketFacade extends Endpoint {
     Session session;
     NotificationObserver notificationObserver = null;
+    ErrorObserver errorObserver = null;
     LoadGameObserver loadGameObserver = null;
 
     public WebSocketFacade(String url) throws ResponseException {
@@ -44,6 +46,10 @@ public class WebSocketFacade extends Endpoint {
         this.notificationObserver = notificationObserver;
     }
 
+    public void setErrorObserver(ErrorObserver errorObserver) {
+        this.errorObserver = errorObserver;
+    }
+
     public void setLoadGameObserver(LoadGameObserver loadGameObserver) {
         this.loadGameObserver = loadGameObserver;
     }
@@ -54,6 +60,10 @@ public class WebSocketFacade extends Endpoint {
         if (messageType.equals(ServerMessage.ServerMessageType.NOTIFICATION) && notificationObserver != null) {
             NotificationMessage notification = new Gson().fromJson(messageString, NotificationMessage.class);
             notificationObserver.notify(notification);
+        }
+        if (messageType.equals(ServerMessage.ServerMessageType.ERROR) && errorObserver != null) {
+            ErrorMessage errorMessage = new Gson().fromJson(messageString, ErrorMessage.class);
+            errorObserver.error(errorMessage);
         }
         if (messageType.equals(ServerMessage.ServerMessageType.LOAD_GAME) && loadGameObserver != null) {
             LoadGameMessage loadGame = new Gson().fromJson(messageString, LoadGameMessage.class);

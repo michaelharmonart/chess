@@ -12,7 +12,9 @@ import websocket.messages.NotificationMessage;
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static ui.EscapeSequences.*;
 
@@ -35,12 +37,21 @@ public class ConsoleView {
         printPrompt("", "Type help to see a list of commands and their usage.");
     }
 
+    public void success(String message, boolean printPrompt) {
+        if (printPrompt) {
+            printPrompt(SET_TEXT_COLOR_BLUE, message);
+        } else {
+            print(SET_TEXT_COLOR_BLUE + message + RESET_TEXT_COLOR + "\n"
+            );
+        }
+    }
+
     public void success(String message) {
-        printPrompt(SET_TEXT_COLOR_BLUE, message);
+        success(message, true);
     }
 
     public void error(String message) {
-        printPrompt(SET_TEXT_COLOR_RED, message);
+        printPrompt(SET_TEXT_COLOR_RED, "\r! " + message);
     }
 
     public void goodbye() {
@@ -51,7 +62,7 @@ public class ConsoleView {
         printPrompt(SET_TEXT_COLOR_BLUE, message);
     }
 
-    public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor, List<ChessPosition> highlightedPositions) {
+    public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor, Set<ChessPosition> highlightedPositions) {
 
         int colStart = (teamColor == ChessGame.TeamColor.WHITE) ? 0 : board.numColumns() - 1;
         int colStep = (teamColor == ChessGame.TeamColor.WHITE) ? 1 : -1;
@@ -77,7 +88,7 @@ public class ConsoleView {
             rowString.append(rowNumString);
             for (int col = colStart; col >= 0 && col < board.numColumns(); col += colStep) {
                 ChessPosition position = new ChessPosition(row + 1, col + 1);
-                rowString.append(chessPositionEscapeString(position));
+                rowString.append(chessPositionEscapeString(position, highlightedPositions.contains(position)));
                 rowString.append(chessPieceString(board.getPiece(position)));
             }
             rowString.append(rowNumString);
@@ -92,7 +103,7 @@ public class ConsoleView {
     }
 
     public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor) {
-        printBoard(board, teamColor, new ArrayList<>());
+        printBoard(board, teamColor, new HashSet<>());
     }
 
     private void printPrompt(String escapeSequence, String message) {
@@ -100,9 +111,14 @@ public class ConsoleView {
         print(getPrompt());
     }
 
-    private String chessPositionEscapeString(ChessPosition position) {
-        boolean color = ((position.getRow() % 2) != 0) ^ ((position.getColumn() % 2) != 0);
-        return color ? SET_BG_COLOR_LIGHT_GREY : SET_BG_COLOR_DARK_GREY;
+    private String chessPositionEscapeString(ChessPosition position, boolean highlighted) {
+        boolean white = ((position.getRow() % 2) != 0) ^ ((position.getColumn() % 2) != 0);
+        if (highlighted) {
+            return white ? SET_BG_COLOR_GREEN : SET_BG_COLOR_DARK_GREEN;
+        } else {
+            return white ? SET_BG_COLOR_LIGHT_GREY : SET_BG_COLOR_DARK_GREY;
+        }
+
     }
 
     private String chessPieceString(ChessPiece piece) {
@@ -127,7 +143,6 @@ public class ConsoleView {
     }
 
     public void printNotification(String message) {
-        print(SET_TEXT_COLOR_YELLOW + "< " + message);
-        print("\n" + RESET_TEXT_COLOR + "> ");
+        printPrompt(SET_TEXT_COLOR_YELLOW, "\r< " + message);
     }
 }

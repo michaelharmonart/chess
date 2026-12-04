@@ -23,6 +23,10 @@ public class ChessClient {
         this.currentGame = gameData;
     }
 
+    public GameData getCurrentGame() {
+        return this.currentGame;
+    }
+
     public ChessGame.TeamColor getCurrentTeam() {
         return currentTeam;
     }

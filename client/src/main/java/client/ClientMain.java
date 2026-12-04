@@ -21,6 +21,7 @@ public class ClientMain {
             var client = new ChessClient(remote);
             var repl = new Repl(client, view);
             remote.setNotificationObserver(repl);
+            remote.setErrorObserver(repl);
             remote.setLoadGameObserver(repl);
             repl.run(new Scanner(System.in));
         } catch (Throwable ex) {

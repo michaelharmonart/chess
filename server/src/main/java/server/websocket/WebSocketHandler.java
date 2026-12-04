@@ -137,6 +137,24 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         logger.info("Move notification broadcast.");
 
         var game = gameData.game();
+        if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in checkmate.", gameData.whiteUsername()));
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
+        } else if (game.isInCheck(ChessGame.TeamColor.WHITE)) {
+            NotificationMessage checkNotif = new NotificationMessage(
+                    String.format("%s is in check.", gameData.whiteUsername()));
+            connections.broadcastGameMessage(null, gameID, checkNotif);
+        }
+        if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in checkmate.", gameData.blackUsername()));
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
+        } else if (game.isInCheck(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage checkNotif = new NotificationMessage(
+                    String.format("%s is in check.", gameData.blackUsername()));
+            connections.broadcastGameMessage(null, gameID, checkNotif);
+        }
         if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
             NotificationMessage stalemateNotif = new NotificationMessage(
                     String.format("%s is in stalemate.", gameData.whiteUsername()));
@@ -147,16 +165,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
                     String.format("%s is in stalemate.", gameData.blackUsername()));
             connections.broadcastGameMessage(null, gameID, stalemateNotif);
         }
-        if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(
-                    String.format("%s is in checkmate.", gameData.whiteUsername()));
-            connections.broadcastGameMessage(null, gameID, stalemateNotif);
-        }
-        if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(
-                    String.format("%s is in checkmate.", gameData.blackUsername()));
-            connections.broadcastGameMessage(null, gameID, stalemateNotif);
-        }
+
     }
 
     public void handleLeave(SessionConnection connection, UserGameCommand command)

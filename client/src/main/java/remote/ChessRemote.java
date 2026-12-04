@@ -25,6 +25,8 @@ public interface ChessRemote {
 
     void setNotificationObserver(NotificationObserver notificationObserver);
 
+    void setErrorObserver(ErrorObserver errorObserver);
+
     void setLoadGameObserver(LoadGameObserver loadGameObserver);
 
     void resign(int gameID, String authToken) throws ResponseException;

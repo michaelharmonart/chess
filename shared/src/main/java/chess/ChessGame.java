@@ -85,25 +85,29 @@ public class ChessGame {
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
         if (gameOver) {
-            throw new InvalidMoveException("Invalid move: The game is now over.");
+            throw new InvalidMoveException("The game is now over.");
         }
-        ChessPiece piece = board.getPiece(move.startPosition());
+        ChessPiece piece = board.getPiece(move.getStartPosition());
         if (piece == null) {
-            throw new InvalidMoveException("Invalid move: No piece at specified position.");
+            throw new InvalidMoveException("No piece at specified position.");
         }
         TeamColor teamColor = piece.getTeamColor();
         if (teamColor != currentTeam) {
-            throw new InvalidMoveException("Invalid move: Not the current team's piece.");
+            throw new InvalidMoveException("Not the current team's piece.");
         }
 
-        if (!validMoves(move.startPosition()).contains(move)) {
-            throw new InvalidMoveException("Invalid move.");
+        if (!validMoves(move.getStartPosition()).contains(move)) {
+            ChessBoard moveBoard = new ChessBoard(board);
+            moveBoard.movePiece(move);
+            if (isBoardInCheck(moveBoard, teamColor)) {
+                throw new InvalidMoveException("That move would leave you in check.");
+            }
+            throw new InvalidMoveException();
         }
 
         board.movePiece(move);
         currentTeam = (currentTeam == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
-        if (isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(
-                TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
+        if (isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
             gameOver = true;
         }
     }
@@ -133,7 +137,7 @@ public class ChessGame {
                 }
             } else {
                 for (ChessMove move : piece.pieceMoves(board, position)) {
-                    opposingPieceAttackPositions.add(move.endPosition());
+                    opposingPieceAttackPositions.add(move.getEndPosition());
                 }
             }
         }

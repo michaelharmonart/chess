@@ -9,20 +9,20 @@ import exception.ResponseException;
 import model.AuthData;
 import model.GameData;
 import model.GameMetadata;
+import remote.ErrorObserver;
 import remote.LoadGameObserver;
 import remote.NotificationObserver;
 import ui.ConsoleView;
+import websocket.messages.ErrorMessage;
 import websocket.messages.NotificationMessage;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static ui.EscapeSequences.RESET_TEXT_COLOR;
 import static ui.EscapeSequences.SET_TEXT_COLOR_YELLOW;
 
-public class Repl implements NotificationObserver, LoadGameObserver {
+public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserver {
     private final ChessClient client;
     private final ConsoleView view;
     private boolean running = true;
@@ -94,6 +94,10 @@ public class Repl implements NotificationObserver, LoadGameObserver {
 
     public void notify(NotificationMessage notification) {
         view.printNotification(notification.message());
+    }
+
+    public void error(ErrorMessage errorMessage) {
+        view.error(errorMessage.errorMessage());
     }
 
     public void loadGame(GameData gameData) {
@@ -218,7 +222,9 @@ public class Repl implements NotificationObserver, LoadGameObserver {
             for (int i = 0; i < games.length; i++) {
                 var game = games[i];
                 indexGameMap.put(i + 1, game);
-                stringBuilder.append(String.format("\n%s. %s", i + 1, game.gameName()));
+                stringBuilder.append(String.format("\n%s. %s - white: %s, black: %s", i + 1, game.gameName(),
+                        Objects.requireNonNullElse(game.whiteUsername(), "open"),
+                        Objects.requireNonNullElse(game.blackUsername(), "open")));
             }
             return stringBuilder.toString();
         }
@@ -254,8 +260,9 @@ public class Repl implements NotificationObserver, LoadGameObserver {
                 throw e;
             }
             commandManager = gameplayCommandManager;
-            return String.format("You've joined the game '%s' as %s.", game.gameName(),
-                    teamColor.toString().toLowerCase());
+            view.success(String.format("You've joined the game '%s' as %s.", game.gameName(),
+                    teamColor.toString().toLowerCase()), false);
+            return null;
         }
 
         private String watch(String[] params) throws ResponseException {
@@ -310,10 +317,23 @@ public class Repl implements NotificationObserver, LoadGameObserver {
         }
 
         private String highlightMoves(String[] params) {
+            var startPosititon = parsePositionString(params[0]);
+            if (startPosititon == null) {
+                return null;
+            }
+            var currentGameData = client.getCurrentGame();
+            var currentGame = currentGameData.game();
+            var validMoves = currentGame.validMoves(startPosititon);
+
+            view.printBoard(currentGame.getBoard(), client.getCurrentTeam(),
+                    validMoves.stream().map(ChessMove::getEndPosition).collect(
+                            Collectors.toSet()));
+
             return null;
         }
 
         private String redraw(String[] params) {
+            view.printBoard(client.getCurrentGame().game().getBoard(), client.getCurrentTeam());
             return null;
         }
 
