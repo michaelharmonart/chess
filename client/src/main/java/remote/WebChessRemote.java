@@ -1,6 +1,7 @@
 package remote;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import exception.ResponseException;
 import model.AuthData;
 import model.GameMetadata;
@@ -60,6 +61,10 @@ public class WebChessRemote implements ChessRemote {
 
     public void resign(int gameId, String authToken) throws ResponseException {
         wsFacade.resign(gameId, authToken);
+    }
+
+    public void makeMove(int gameId, String authToken, ChessMove move) throws ResponseException {
+        wsFacade.makeMove(gameId, authToken, move);
     }
 
 }

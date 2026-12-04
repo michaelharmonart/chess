@@ -1,6 +1,7 @@
 package client.chessclient;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import model.GameData;
 import remote.ChessRemote;
 import exception.ResponseException;
@@ -62,9 +63,13 @@ public class ChessClient {
     public void leaveGame() throws ResponseException {
         remote.leaveGame(currentGame.gameID(), authData.authToken());
     }
-    
+
     public void resign() throws ResponseException {
         remote.resign(currentGame.gameID(), authData.authToken());
+    }
+
+    public void makeMove(ChessMove move) throws ResponseException {
+        remote.makeMove(currentGame.gameID(), authData.authToken(), move);
     }
 
 }

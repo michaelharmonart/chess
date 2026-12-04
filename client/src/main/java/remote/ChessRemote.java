@@ -1,6 +1,7 @@
 package remote;
 
 import chess.ChessGame;
+import chess.ChessMove;
 import exception.ResponseException;
 import model.AuthData;
 import model.GameMetadata;
@@ -27,4 +28,6 @@ public interface ChessRemote {
     void setLoadGameObserver(LoadGameObserver loadGameObserver);
 
     void resign(int gameID, String authToken) throws ResponseException;
+
+    void makeMove(int gameID, String authToken, ChessMove move) throws ResponseException;
 }

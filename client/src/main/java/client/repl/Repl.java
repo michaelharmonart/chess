@@ -1,6 +1,9 @@
 package client.repl;
 
 import chess.ChessGame;
+import chess.ChessMove;
+import chess.ChessPiece;
+import chess.ChessPosition;
 import client.chessclient.ChessClient;
 import exception.ResponseException;
 import model.AuthData;
@@ -287,6 +290,9 @@ public class Repl implements NotificationObserver, LoadGameObserver {
             commands.put("redraw", new Command(0, "redraw doesn't take any arguments", this::redraw));
             commands.put("leave", new Command(0, "leave doesn't take any arguments", this::leave));
             commands.put("move", new Command(2, "Expected 2 arguments: <start position> <end position>", this::move));
+            commands.put("promote",
+                    new Command(2, "Expected 3 arguments: <start position> <end position> <queen/rook/bishop/knight>",
+                            this::promote));
             commands.put("resign", new Command(0, "resign doesn't take any arguments", this::resign));
 
         }
@@ -317,13 +323,67 @@ public class Repl implements NotificationObserver, LoadGameObserver {
             return "You've left the game.";
         }
 
-        private String move(String[] params) {
+        private String move(String[] params) throws ResponseException {
+            var startPosition = parsePositionString(params[0]);
+            var endPosition = parsePositionString(params[1]);
+            if (startPosition == null || endPosition == null) {
+                return null;
+            }
+            var move = new ChessMove(startPosition, endPosition, null);
+            client.makeMove(move);
+            return null;
+        }
+
+        private String promote(String[] params) throws ResponseException {
+            var startPosition = parsePositionString(params[0]);
+            var endPosition = parsePositionString(params[1]);
+            if (startPosition == null || endPosition == null) {
+                return null;
+            }
+            var promotionPiece = switch (params[2].toLowerCase()) {
+                case "queen" -> ChessPiece.PieceType.QUEEN;
+                case "rook" -> ChessPiece.PieceType.ROOK;
+                case "bishop" -> ChessPiece.PieceType.BISHOP;
+                case "knight" -> ChessPiece.PieceType.KNIGHT;
+                default -> null;
+            };
+
+            if (promotionPiece == null) {
+                view.error("Not a valid promotion piece. Allowed pieces: queen / rook / bishop / knight");
+                return null;
+            }
+
+            var move = new ChessMove(startPosition, endPosition, null);
+            client.makeMove(move);
             return null;
         }
 
         private String resign(String[] params) throws ResponseException {
             client.resign();
             return null;
+        }
+
+        private ChessPosition parsePositionString(String string) {
+            var letter = Character.toLowerCase(string.charAt(0));
+            var number = string.charAt(1);
+            int row;
+            try {
+                row = Integer.parseInt(Character.toString(number));
+            } catch (NumberFormatException e) {
+                view.error(String.format(
+                        "%s is not a valid chess position. The second character should be the row number.", string));
+                return null;
+            }
+            if (row < 1 || row > 8) {
+                view.error(String.format("%s is not a valid chess position. Rows are 1-8", string));
+                return null;
+            }
+            int col = ('a' - letter) + 1;
+            if (col < 1 || col > 8) {
+                view.error(String.format("%s is not a valid chess position. Columns are a-h", string));
+                return null;
+            }
+            return new ChessPosition(row, col);
         }
     }
 }

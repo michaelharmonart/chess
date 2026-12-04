@@ -1,8 +1,10 @@
 package remote;
 
+import chess.ChessMove;
 import com.google.gson.Gson;
 import exception.ResponseException;
 import jakarta.websocket.*;
+import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.LoadGameMessage;
 import websocket.messages.NotificationMessage;
@@ -79,6 +81,10 @@ public class WebSocketFacade extends Endpoint {
 
     public void resign(int gameID, String authToken) throws ResponseException {
         sendCommand(new UserGameCommand(UserGameCommand.CommandType.RESIGN, authToken, gameID));
+    }
+
+    public void makeMove(int gameID, String authToken, ChessMove move) throws ResponseException {
+        sendCommand(new MakeMoveCommand(authToken, gameID, move));
     }
 
 }
