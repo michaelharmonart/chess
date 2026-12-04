@@ -11,10 +11,7 @@ import websocket.messages.NotificationMessage;
 
 import java.io.PrintStream;
 import java.io.StringReader;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static ui.EscapeSequences.*;
 
@@ -63,17 +60,17 @@ public class ConsoleView {
     }
 
     public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor, Set<ChessPosition> highlightedPositions) {
+        var resolvedTeamColor = Objects.requireNonNullElse(teamColor, ChessGame.TeamColor.WHITE);
+        int colStart = (resolvedTeamColor == ChessGame.TeamColor.WHITE) ? 0 : board.numColumns() - 1;
+        int colStep = (resolvedTeamColor == ChessGame.TeamColor.WHITE) ? 1 : -1;
 
-        int colStart = (teamColor == ChessGame.TeamColor.WHITE) ? 0 : board.numColumns() - 1;
-        int colStep = (teamColor == ChessGame.TeamColor.WHITE) ? 1 : -1;
-
-        int rowStart = (teamColor == ChessGame.TeamColor.WHITE) ? board.numRows() - 1 : 0;
-        int rowStep = (teamColor == ChessGame.TeamColor.WHITE) ? -1 : 1;
+        int rowStart = (resolvedTeamColor == ChessGame.TeamColor.WHITE) ? board.numRows() - 1 : 0;
+        int rowStep = (resolvedTeamColor == ChessGame.TeamColor.WHITE) ? -1 : 1;
 
         ArrayList<String> pieceRowStrings = new ArrayList<>();
         StringBuilder columnLettersStringBuilder = new StringBuilder();
         columnLettersStringBuilder.append(EMPTY);
-        char letter = (teamColor == ChessGame.TeamColor.WHITE) ? 'A' : 'H';
+        char letter = (resolvedTeamColor == ChessGame.TeamColor.WHITE) ? 'A' : 'H';
         for (int col = colStart; col >= 0 && col < board.numColumns(); col += colStep) {
             columnLettersStringBuilder.append(String.format(" %s ", letter));
             letter += colStep;

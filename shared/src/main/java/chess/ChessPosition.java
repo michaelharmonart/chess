@@ -36,7 +36,7 @@ public class ChessPosition {
 
     @Override
     public String toString() {
-        return String.format("%c%d", ('a' + row) - 1, col);
+        return String.format("%c%d", ('a' + col) - 1, row);
     }
 
     @Override

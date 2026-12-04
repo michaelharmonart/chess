@@ -311,6 +311,7 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
                     - moves <piece position> (highlight all available moves for the given piece)
                     - redraw
                     - move <start position> <end position>
+                    - promote <start position> <end position> <queen/rook/bishop/knight>
                     - leave
                     - resign
                     """;
@@ -324,6 +325,11 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
             var currentGameData = client.getCurrentGame();
             var currentGame = currentGameData.game();
             var validMoves = currentGame.validMoves(startPosititon);
+
+            if (validMoves == null) {
+                view.error(String.format("There is no piece at %s", startPosititon));
+                return null;
+            }
 
             view.printBoard(currentGame.getBoard(), client.getCurrentTeam(),
                     validMoves.stream().map(ChessMove::getEndPosition).collect(
@@ -384,6 +390,11 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
         }
 
         private ChessPosition parsePositionString(String string) {
+            if (string.length() != 2) {
+                view.error(String.format(
+                        "%s is not a valid chess position. It should be a letter and number (no space).", string));
+                return null;
+            }
             var letter = Character.toLowerCase(string.charAt(0));
             var number = string.charAt(1);
             int row;
