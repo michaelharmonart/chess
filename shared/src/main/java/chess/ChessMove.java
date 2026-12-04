@@ -39,7 +39,7 @@ public record ChessMove(ChessPosition startPosition, ChessPosition endPosition, 
 
     @Override
     public String toString() {
-        return String.format("%s%s", startPosition, endPosition);
+        return String.format("%s -> %s", startPosition, endPosition);
     }
 
     @Override
