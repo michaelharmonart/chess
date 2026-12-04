@@ -21,6 +21,11 @@ public class ChessGame {
         currentTeam = TeamColor.WHITE;
     }
 
+    public ChessGame(ChessGame other) {
+        this.board = new ChessBoard(other.board);
+        this.currentTeam = other.currentTeam;
+    }
+
     /**
      * @return Which team's turn it is
      */

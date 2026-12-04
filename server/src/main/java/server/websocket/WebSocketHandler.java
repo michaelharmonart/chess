@@ -127,8 +127,8 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             sendMessage(connection, message);
             connections.broadcastGameMessage(connection, gameID, message);
         } catch (InvalidMoveException e) {
-            logger.warning(String.format("Invalid move: %s", move));
-            sendMessage(connection, new ErrorMessage("Error: Invalid move"));
+            logger.warning(String.format("Invalid move: %s: %s", move, e));
+            sendMessage(connection, new ErrorMessage(String.format("Error: Invalid move: %s: %s", move, e.getMessage())));
             return;
         }
 
@@ -140,16 +140,16 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
         var game = gameData.game();
         if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
             NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.whiteUsername()));
-            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
         } if (game.isInStalemate(ChessGame.TeamColor.BLACK)) {
             NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.blackUsername()));
-            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
         } if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
             NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.whiteUsername()));
-            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
         } if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
             NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.blackUsername()));
-            connections.broadcastGameMessage(connection, gameID, stalemateNotif);
+            connections.broadcastGameMessage(null, gameID, stalemateNotif);
         }
     }
 

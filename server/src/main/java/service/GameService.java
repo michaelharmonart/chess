@@ -7,10 +7,14 @@ import dataaccess.DataAccess;
 import dataaccess.DataAccessException;
 import model.GameData;
 import api.GameAPI;
+import server.websocket.WebSocketHandler;
+
+import java.util.logging.Logger;
 
 
 public class GameService {
     private final DataAccess dataAccess;
+    private final Logger logger = Logger.getLogger(WebSocketHandler.class.getName());
 
     public GameService(DataAccess dataAccess) {
         this.dataAccess = dataAccess;
@@ -115,12 +119,16 @@ public class GameService {
             case BLACK -> gameData.blackUsername();
         };
         if (!authData.username().equals(currentUserTurn)) {
+            logger.info(String.format("Current team: %s Current team username: %s Auth username: %s", game.getTeamTurn(), currentUserTurn, authData.username()));
             throw new InvalidMoveException("It is currently not your turn.");
         }
 
-        var chessGame = gameData.game();
-        chessGame.makeMove(move);
-        return gameData;
+        var updatedChessGame = new ChessGame(game);
+        updatedChessGame.makeMove(move);
+        var updatedGameData = new GameData(gameData.gameID(), gameData.whiteUsername(), gameData.blackUsername(),
+                gameData.gameName(), updatedChessGame);
+        dataAccess.updateGame(updatedGameData);
+        return updatedGameData;
     }
 
 }
