@@ -7,10 +7,7 @@ import dataaccess.DataAccessException;
 import io.javalin.websocket.*;
 import model.GameData;
 import org.jetbrains.annotations.NotNull;
-import service.BadRequestException;
-import service.GameService;
-import service.UnauthorizedException;
-import service.UserService;
+import service.*;
 import websocket.commands.MakeMoveCommand;
 import websocket.commands.UserGameCommand;
 import websocket.messages.ErrorMessage;
@@ -128,40 +125,74 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             connections.broadcastGameMessage(connection, gameID, message);
         } catch (InvalidMoveException e) {
             logger.warning(String.format("Invalid move: %s: %s", move, e));
-            sendMessage(connection, new ErrorMessage(String.format("Error: Invalid move: %s: %s", move, e.getMessage())));
+            sendMessage(connection,
+                    new ErrorMessage(String.format("Error: Invalid move: %s: %s", move, e.getMessage())));
             return;
         }
 
         var connectedUser = userService.getUsername(auth);
-        NotificationMessage notification = new NotificationMessage(String.format("%s made a move: %s", connectedUser, move));
+        NotificationMessage notification = new NotificationMessage(
+                String.format("%s made a move: %s", connectedUser, move));
         connections.broadcastGameMessage(connection, gameID, notification);
         logger.info("Move notification broadcast.");
 
         var game = gameData.game();
         if (game.isInStalemate(ChessGame.TeamColor.WHITE)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.whiteUsername()));
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in stalemate.", gameData.whiteUsername()));
             connections.broadcastGameMessage(null, gameID, stalemateNotif);
-        } if (game.isInStalemate(ChessGame.TeamColor.BLACK)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in stalemate.", gameData.blackUsername()));
+        }
+        if (game.isInStalemate(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in stalemate.", gameData.blackUsername()));
             connections.broadcastGameMessage(null, gameID, stalemateNotif);
-        } if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.whiteUsername()));
+        }
+        if (game.isInCheckmate(ChessGame.TeamColor.WHITE)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in checkmate.", gameData.whiteUsername()));
             connections.broadcastGameMessage(null, gameID, stalemateNotif);
-        } if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
-            NotificationMessage stalemateNotif = new NotificationMessage(String.format("%s is in checkmate.", gameData.blackUsername()));
+        }
+        if (game.isInCheckmate(ChessGame.TeamColor.BLACK)) {
+            NotificationMessage stalemateNotif = new NotificationMessage(
+                    String.format("%s is in checkmate.", gameData.blackUsername()));
             connections.broadcastGameMessage(null, gameID, stalemateNotif);
         }
     }
 
-    public void handleLeave(SessionConnection connection, UserGameCommand command) {
+    public void handleLeave(SessionConnection connection, UserGameCommand command)
+            throws UnauthorizedException, BadRequestException, DataAccessException, GameService.InvalidGameException {
         logger.info("Leave!");
+        var gameID = command.getGameID();
+        var auth = command.getAuthToken();
+        var connectedUser = userService.getUsername(auth);
+        var gameData = gameService.getGameData(gameID, auth);
+        if (connectedUser.equals(gameData.whiteUsername()) || connectedUser.equals(gameData.blackUsername())) {
+            gameService.leaveGame(gameID, auth);
+        }
+        leave(connection);
+        NotificationMessage notification = new NotificationMessage(String.format("%s left.", connectedUser));
+        connections.broadcastGameMessage(connection, command.getGameID(), notification);
+
     }
-    public void handleResign(SessionConnection connection, UserGameCommand command) {
+
+    public void handleResign(SessionConnection connection, UserGameCommand command)
+            throws GameService.InvalidGameException, UnauthorizedException, DataAccessException, InvalidMoveException, BadRequestException {
         logger.info("Resign!");
+        var gameID = command.getGameID();
+        var auth = command.getAuthToken();
+        try {
+            gameService.resign(gameID, auth);
+        } catch (GameOverException e) {
+            logger.warning(String.format("Attempted resign after game over"));
+            sendMessage(connection, new ErrorMessage("You may not resign as the game has already ended."));
+            return;
+        }
+        var connectedUser = userService.getUsername(auth);
+        NotificationMessage notification = new NotificationMessage(String.format("%s resigned.", connectedUser));
+        connections.broadcastGameMessage(null, gameID, notification);
     }
 
-    private void leave(Connection connection) {
-
+    private void leave(SessionConnection connection) {
+        connections.remove(connection);
     }
-
 }

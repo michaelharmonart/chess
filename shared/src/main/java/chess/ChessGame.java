@@ -14,16 +14,19 @@ import java.util.Objects;
 public class ChessGame {
     private ChessBoard board;
     private TeamColor currentTeam;
+    private boolean gameOver;
 
     public ChessGame() {
         board = new ChessBoard();
         board.resetBoard();
         currentTeam = TeamColor.WHITE;
+        gameOver = false;
     }
 
     public ChessGame(ChessGame other) {
         this.board = new ChessBoard(other.board);
         this.currentTeam = other.currentTeam;
+        this.gameOver = other.gameOver;
     }
 
     /**
@@ -81,6 +84,9 @@ public class ChessGame {
      * @throws InvalidMoveException if move is invalid
      */
     public void makeMove(ChessMove move) throws InvalidMoveException {
+        if (gameOver) {
+            throw new InvalidMoveException("Invalid move: The game is now over.");
+        }
         ChessPiece piece = board.getPiece(move.getStartPosition());
         if (piece == null) {
             throw new InvalidMoveException("Invalid move: No piece at specified position.");
@@ -96,6 +102,9 @@ public class ChessGame {
 
         board.movePiece(move);
         currentTeam = (currentTeam == TeamColor.WHITE) ? TeamColor.BLACK : TeamColor.WHITE;
+        if (isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK)) {
+            gameOver = true;
+        }
     }
 
     /**
@@ -190,8 +199,13 @@ public class ChessGame {
     }
 
     public boolean isGameOver() {
-        return isInCheckmate(TeamColor.WHITE) || isInCheckmate(TeamColor.BLACK) || isInStalemate(TeamColor.WHITE) || isInStalemate(TeamColor.BLACK);
+        return gameOver;
     }
+
+    public void setGameOver() {
+        gameOver = true;
+    }
+
 
     /**
      * Sets this game's chessboard to a given board
