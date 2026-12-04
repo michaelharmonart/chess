@@ -4,15 +4,21 @@ import chess.ChessBoard;
 import chess.ChessGame;
 import chess.ChessPiece;
 import chess.ChessPosition;
+import model.GameData;
+import remote.LoadGameObserver;
+import remote.NotificationObserver;
+import websocket.messages.NotificationMessage;
 
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.util.ArrayList;
+import java.util.List;
 
 import static ui.EscapeSequences.*;
 
 public class ConsoleView {
     private final PrintStream out;
+
     public ConsoleView(PrintStream out) {
         this.out = out;
     }
@@ -45,13 +51,13 @@ public class ConsoleView {
         printPrompt(SET_TEXT_COLOR_BLUE, message);
     }
 
-    public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor) {
+    public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor, List<ChessPosition> highlightedPositions) {
 
-        int colStart = (teamColor == ChessGame.TeamColor.WHITE)  ? 0 : board.numColumns() - 1;
+        int colStart = (teamColor == ChessGame.TeamColor.WHITE) ? 0 : board.numColumns() - 1;
         int colStep = (teamColor == ChessGame.TeamColor.WHITE) ? 1 : -1;
 
-        int rowStart = (teamColor == ChessGame.TeamColor.WHITE)  ? board.numRows() - 1 : 0;
-        int rowStep = (teamColor == ChessGame.TeamColor.WHITE) ? -1  : 1 ;
+        int rowStart = (teamColor == ChessGame.TeamColor.WHITE) ? board.numRows() - 1 : 0;
+        int rowStep = (teamColor == ChessGame.TeamColor.WHITE) ? -1 : 1;
 
         ArrayList<String> pieceRowStrings = new ArrayList<>();
         StringBuilder columnLettersStringBuilder = new StringBuilder();
@@ -65,7 +71,7 @@ public class ConsoleView {
         String columnLettersString = columnLettersStringBuilder.toString();
         pieceRowStrings.add(columnLettersString);
 
-        for (int row = rowStart; row >= 0 && row < board.numRows(); row +=rowStep) {
+        for (int row = rowStart; row >= 0 && row < board.numRows(); row += rowStep) {
             String rowNumString = String.format(" %s ", row + 1);
             StringBuilder rowString = new StringBuilder();
             rowString.append(rowNumString);
@@ -85,6 +91,10 @@ public class ConsoleView {
         print(getPrompt());
     }
 
+    public void printBoard(ChessBoard board, ChessGame.TeamColor teamColor) {
+        printBoard(board, teamColor, new ArrayList<>());
+    }
+
     private void printPrompt(String escapeSequence, String message) {
         print(escapeSequence + message);
         print(getPrompt());
@@ -92,7 +102,7 @@ public class ConsoleView {
 
     private String chessPositionEscapeString(ChessPosition position) {
         boolean color = ((position.getRow() % 2) != 0) ^ ((position.getColumn() % 2) != 0);
-        return color ? SET_BG_COLOR_LIGHT_GREY: SET_BG_COLOR_DARK_GREY;
+        return color ? SET_BG_COLOR_LIGHT_GREY : SET_BG_COLOR_DARK_GREY;
     }
 
     private String chessPieceString(ChessPiece piece) {
@@ -109,10 +119,15 @@ public class ConsoleView {
             case ROOK -> BLACK_ROOK;
             case PAWN -> BLACK_PAWN;
         };
-        return pieceColorEscapeString + pieceString +  RESET_TEXT_COLOR + RESET_BG_COLOR;
+        return pieceColorEscapeString + pieceString + RESET_TEXT_COLOR + RESET_BG_COLOR;
     }
 
     private synchronized void print(String msg) {
         out.print(msg);
+    }
+
+    public void printNotification(String message) {
+        print(SET_TEXT_COLOR_YELLOW + "< " + message);
+        print("\n" + RESET_TEXT_COLOR + "> ");
     }
 }

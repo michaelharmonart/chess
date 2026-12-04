@@ -4,27 +4,36 @@ import chess.ChessGame;
 import client.chessclient.ChessClient;
 import exception.ResponseException;
 import model.AuthData;
+import model.GameData;
 import model.GameMetadata;
+import remote.LoadGameObserver;
+import remote.NotificationObserver;
 import ui.ConsoleView;
+import websocket.messages.NotificationMessage;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 
-public class Repl {
+import static ui.EscapeSequences.RESET_TEXT_COLOR;
+import static ui.EscapeSequences.SET_TEXT_COLOR_YELLOW;
+
+public class Repl implements NotificationObserver, LoadGameObserver {
     private final ChessClient client;
     private final ConsoleView view;
     private boolean running = true;
     private CommandManager commandManager;
     private final PreLoginCommandManager preLoginCommandManager;
     private final PostLoginCommandManager postLoginCommandManager;
+    private final GameplayCommandManager gameplayCommandManager;
 
     public Repl(ChessClient client, ConsoleView view) {
         this.client = client;
         this.view = view;
         this.preLoginCommandManager = new PreLoginCommandManager();
         this.postLoginCommandManager = new PostLoginCommandManager();
+        this.gameplayCommandManager = new GameplayCommandManager();
 
         this.commandManager = preLoginCommandManager;
 
@@ -78,6 +87,17 @@ public class Repl {
                 view.error(String.format("%s", ex.getClass().getSimpleName()));
             }
         }
+    }
+
+    public void notify(NotificationMessage notification) {
+        view.printNotification(notification.message());
+    }
+
+    public void loadGame(GameData gameData) {
+        client.setCurrentGame(gameData);
+        var game = gameData.game();
+        var team = client.getCurrentTeam();
+        view.printBoard(game.getBoard(), (team == null) ? ChessGame.TeamColor.WHITE : team);
     }
 
     abstract static class CommandManager {
@@ -230,21 +250,78 @@ public class Repl {
                 }
                 throw e;
             }
-            ChessGame chessGame = new ChessGame();
-            view.printBoard(chessGame.getBoard(), teamColor);
-            return null;
+            commandManager = gameplayCommandManager;
+            return String.format("You've joined the game '%s' as %s.", game.gameName(),
+                    teamColor.toString().toLowerCase());
         }
 
         private String watch(String[] params) throws ResponseException {
             var pickedIndex = Integer.parseInt(params[0]);
-            var gameId = indexGameMap.get(pickedIndex).gameID();
-            ChessGame chessGame = new ChessGame();
-            view.printBoard(chessGame.getBoard(), ChessGame.TeamColor.WHITE);
+            try {
+                pickedIndex = Integer.parseInt(params[0]);
+            } catch (NumberFormatException e) {
+                view.error("The entered value should be a number, not the game name.");
+                return null;
+            }
+            var game = indexGameMap.get(pickedIndex);
+            if (game == null) {
+                view.error("Invalid game number. Run `games` and then join using a game number from it.");
+                return null;
+            }
+            var gameId = game.gameID();
+            client.watchGame(gameId);
+            commandManager = gameplayCommandManager;
             return null;
         }
 
         private String quit() {
             running = false;
+            return null;
+        }
+    }
+
+    public class GameplayCommandManager extends CommandManager {
+        public GameplayCommandManager() {
+            commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
+            commands.put("moves", new Command(1, "Expected 1 argument: <piece position>", this::highlightMoves));
+            commands.put("redraw", new Command(0, "redraw doesn't take any arguments", this::redraw));
+            commands.put("leave", new Command(0, "leave doesn't take any arguments", this::leave));
+            commands.put("move", new Command(2, "Expected 2 arguments: <start position> <end position>", this::move));
+            commands.put("resign", new Command(0, "resign doesn't take any arguments", this::resign));
+
+        }
+
+        public String help() {
+            return """
+                    Available Commands:
+                    - help
+                    - moves <piece position> (highlight all available moves for the given piece)
+                    - redraw
+                    - move <start position> <end position>
+                    - leave
+                    - resign
+                    """;
+        }
+
+        private String highlightMoves(String[] params) {
+            return null;
+        }
+
+        private String redraw(String[] params) {
+            return null;
+        }
+
+        private String leave(String[] params) throws ResponseException {
+            client.leaveGame();
+            commandManager = postLoginCommandManager;
+            return "You've left the game.";
+        }
+
+        private String move(String[] params) {
+            return null;
+        }
+
+        private String resign(String[] params) {
             return null;
         }
     }

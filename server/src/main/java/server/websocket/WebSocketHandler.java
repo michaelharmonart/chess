@@ -124,7 +124,7 @@ public class WebSocketHandler implements WsConnectHandler, WsMessageHandler, WsC
             sendMessage(connection, message);
             connections.broadcastGameMessage(connection, gameID, message);
         } catch (InvalidMoveException e) {
-            logger.warning(String.format("Invalid move: %s: %s", move, e));
+            logger.warning(String.format("Invalid move: %s: %s", move, e.getMessage()));
             sendMessage(connection,
                     new ErrorMessage(String.format("Error: Invalid move: %s: %s", move, e.getMessage())));
             return;

@@ -1,10 +1,12 @@
 package client;
 
 import client.chessclient.ChessClient;
+import remote.LoadGameObserver;
 import remote.WebChessRemote;
 import ui.ConsoleView;
 import client.repl.Repl;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class ClientMain {
@@ -17,8 +19,10 @@ public class ClientMain {
             var view = new ConsoleView(System.out);
             var remote = new WebChessRemote(serverUrl);
             var client = new ChessClient(remote);
-            new Repl(client, view).run(new Scanner(System.in));
-
+            var repl = new Repl(client, view);
+            remote.setNotificationObserver(repl);
+            remote.setLoadGameObserver(repl);
+            repl.run(new Scanner(System.in));
         } catch (Throwable ex) {
             System.out.printf("Unable to start client: %s%n", ex.getMessage());
         }
