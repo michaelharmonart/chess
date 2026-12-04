@@ -300,7 +300,7 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
             commands.put("leave", new Command(0, "leave doesn't take any arguments", this::leave));
             commands.put("move", new Command(2, "Expected 2 arguments: <start position> <end position>", this::move));
             commands.put("promote",
-                    new Command(2, "Expected 3 arguments: <start position> <end position> <queen/rook/bishop/knight>",
+                    new Command(3, "Expected 3 arguments: <start position> <end position> <queen/rook/bishop/knight>",
                             this::promote));
             commands.put("resign", new Command(0, "resign doesn't take any arguments", this::resign));
 

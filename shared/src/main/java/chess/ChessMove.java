@@ -47,7 +47,14 @@ public class ChessMove {
 
     @Override
     public String toString() {
-        return String.format("%s -> %s", startPosition, endPosition);
+        String promotionString;
+        if (promotionPiece == null) {
+            promotionString = "";
+        } else {
+            promotionString = String.format(" (promote to %s)", promotionPiece.toString().toLowerCase());
+        }
+        return String.format("%s -> %s", startPosition, endPosition) + promotionString;
+
     }
 
     @Override
