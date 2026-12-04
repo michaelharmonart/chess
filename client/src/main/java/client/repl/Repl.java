@@ -30,6 +30,7 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
     private final PreLoginCommandManager preLoginCommandManager;
     private final PostLoginCommandManager postLoginCommandManager;
     private final GameplayCommandManager gameplayCommandManager;
+    private final ResignCommandManager resignCommandManager;
 
     public Repl(ChessClient client, ConsoleView view) {
         this.client = client;
@@ -37,6 +38,7 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
         this.preLoginCommandManager = new PreLoginCommandManager();
         this.postLoginCommandManager = new PostLoginCommandManager();
         this.gameplayCommandManager = new GameplayCommandManager();
+        this.resignCommandManager = new ResignCommandManager();
 
         this.commandManager = preLoginCommandManager;
 
@@ -385,8 +387,8 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
         }
 
         private String resign(String[] params) throws ResponseException {
-            client.resign();
-            return null;
+            commandManager = resignCommandManager;
+            return "Are you sure you want to resign? Type confirm or cancel.";
         }
 
         private ChessPosition parsePositionString(String string) {
@@ -416,5 +418,35 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
             }
             return new ChessPosition(row, col);
         }
+    }
+
+    public class ResignCommandManager extends CommandManager {
+        public ResignCommandManager() {
+            commands.put("help", new Command(0, "help doesn't take any arguments", params -> help()));
+            commands.put("confirm", new Command(0, "resign doesn't take any arguments", this::confirm));
+            commands.put("cancel", new Command(0, "cancel doesn't take any arguments", this::cancel));
+
+        }
+
+        public String help() {
+            return """
+                    Available Commands:
+                    - help
+                    - confirm
+                    - cancel
+                    """;
+        }
+
+        private String confirm(String[] params) throws ResponseException {
+            client.resign();
+            commandManager = gameplayCommandManager;
+            return "Resign confirmed.";
+        }
+
+        private String cancel(String[] params) {
+            commandManager = gameplayCommandManager;
+            return "Resign cancelled.";
+        }
+
     }
 }
