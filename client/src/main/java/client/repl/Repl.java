@@ -378,7 +378,7 @@ public class Repl implements NotificationObserver, LoadGameObserver {
                 view.error(String.format("%s is not a valid chess position. Rows are 1-8", string));
                 return null;
             }
-            int col = ('a' - letter) + 1;
+            int col = (letter - 'a') + 1;
             if (col < 1 || col > 8) {
                 view.error(String.format("%s is not a valid chess position. Columns are a-h", string));
                 return null;

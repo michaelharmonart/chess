@@ -78,6 +78,9 @@ public class GameService {
         GameData newGameData;
         switch (joinGameRequest.playerColor()) {
             case "WHITE" -> {
+                if (authData.username().equals(gameData.whiteUsername())) {
+                    return;
+                }
                 if (gameData.whiteUsername() != null) {
                     throw new TeamTakenException("Team already taken");
                 }
@@ -85,6 +88,9 @@ public class GameService {
                         gameData.gameName(), chessGame);
             }
             case "BLACK" -> {
+                if (authData.username().equals(gameData.blackUsername())) {
+                    return;
+                }
                 if (gameData.blackUsername() != null) {
                     throw new TeamTakenException("Team already taken");
                 }
