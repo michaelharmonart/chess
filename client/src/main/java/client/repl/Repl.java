@@ -381,7 +381,7 @@ public class Repl implements NotificationObserver, LoadGameObserver, ErrorObserv
                 return null;
             }
 
-            var move = new ChessMove(startPosition, endPosition, null);
+            var move = new ChessMove(startPosition, endPosition, promotionPiece);
             client.makeMove(move);
             return null;
         }
